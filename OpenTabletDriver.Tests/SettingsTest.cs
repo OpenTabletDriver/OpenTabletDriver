@@ -84,7 +84,7 @@ namespace OpenTabletDriver.Tests
                 });
             }
         }
-        
+
         public void Dispose()
         {
             Log.Output -= OnLogOnOutput;
