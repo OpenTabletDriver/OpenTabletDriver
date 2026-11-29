@@ -68,11 +68,14 @@ namespace OpenTabletDriver.Plugin.Tablet
         /// <summary>
         /// Get amount of unique steps in wheel. Auto-property backed by <see cref="AbsoluteWheelMax"/> or <see cref="RelativeWheelSteps"/>
         /// </summary>
-        /// <exception cref="InvalidOperationException">
-        /// If neither <see cref="AbsoluteWheelMax"/> nor <see cref="RelativeWheelSteps"/> has been set
-        /// </exception>
         [JsonIgnore]
         public uint? StepCount => AbsoluteWheelMax.HasValue ? AbsoluteWheelMax.Value + 1 : RelativeWheelSteps;
+
+        /// <summary>
+        /// Get amount of degrees per step in wheel. Auto-property backed by <see cref="StepCount"/>.
+        /// </summary>
+        [JsonIgnore]
+        public double? StepSize => 360d / StepCount;
 
         public override string ToString()
         {

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
+using JetBrains.Annotations;
 using Newtonsoft.Json;
 using OpenTabletDriver.Desktop.Binding;
 using OpenTabletDriver.Desktop.Reflection;
@@ -10,6 +12,10 @@ using OpenTabletDriver.Plugin.Tablet;
 
 namespace OpenTabletDriver.Desktop.Profiles
 {
+    /// <summary>
+    /// The associated binding settings for a tablet profile.
+    /// </summary>
+    /// <remarks>This is a property in <see cref="Profile"/>.</remarks>
     public class BindingSettings : ViewModel
     {
         private float tP = 1, eP = 1;
@@ -125,6 +131,12 @@ namespace OpenTabletDriver.Desktop.Profiles
             get => this.enableDragBindings;
         }
 
+        /// <summary>
+        /// Return <see cref="BindingSettings"/> initialized with defaults based on the provided <paramref name="tabletSpecifications"/>.
+        /// </summary>
+        /// <param name="tabletSpecifications">The tablet to base the defaults on (button/wheel count, etc).</param>
+        /// <returns></returns>
+        [Pure]
         public static BindingSettings GetDefaults(TabletSpecifications tabletSpecifications)
         {
             var bindingSettings = new BindingSettings
@@ -144,11 +156,15 @@ namespace OpenTabletDriver.Desktop.Profiles
 
             bindingSettings.MatchSpecifications(tabletSpecifications);
 
-            bindingSettings.SetupWheelDefaults(tabletSpecifications);
+            // TODO: Figure out good wheel binding defaults
 
             return bindingSettings;
         }
 
+        /// <summary>
+        /// Ensure the instance has the correct amount of elements in its lists, e.g. <see cref="PenButtons"/>, <see cref="AuxButtons"/>, and <see cref="MouseButtons"/>.
+        /// </summary>
+        /// <param name="tabletSpecifications">The tablet specifications of the tablet to verify against.</param>
         public void MatchSpecifications(TabletSpecifications tabletSpecifications)
         {
             int penButtonCount = (int)tabletSpecifications.Pen.ButtonCount;
@@ -159,47 +175,63 @@ namespace OpenTabletDriver.Desktop.Profiles
             AuxButtons = AuxButtons.SetExpectedCount(auxButtonCount);
             MouseButtons = MouseButtons.SetExpectedCount(mouseButtonCount);
 
-            MatchWheelSpecifications(tabletSpecifications);
+            MatchWheelSpecifications(tabletSpecifications.Wheels);
         }
 
-        private void MatchWheelSpecifications(TabletSpecifications tabletSpecifications)
+        /// <summary>
+        /// Ensure <see cref="WheelBindings"/> is initialized with the correct amount of elements, and adjust wheel thresholds if the step size has changed.
+        /// </summary>
+        /// <param name="wheelSpecifications">The list of wheel specifications for the tablet, or <c>null</c> if the tablet has no wheel specifications.</param>
+        private void MatchWheelSpecifications(List<WheelSpecifications>? wheelSpecifications)
         {
-            int wheelCount = tabletSpecifications.Wheels?.Count ?? 0;
-            int trimmed = 0;
+            MatchWheelBindingCount(wheelSpecifications?.Count ?? 0);
 
-            while (WheelBindings.Count > wheelCount)
+            foreach (var (index, wheelBinding, wheelSpecification, stepSize) in
+                     WheelBindings.Zip(wheelSpecifications ?? [])
+                         .Index().Select(x =>
+                             (x.Index, x.Item.First, x.Item.Second, x.Item.Second.StepSize)))
             {
-                trimmed++;
-                WheelBindings.RemoveAt(WheelBindings.Count - 1);
+                if (!stepSize.HasValue)
+                {
+                    Log.Write(nameof(Binding.WheelBindings), $"Wheel {index} does not contain a valid step size. Skipping.", LogLevel.Warning);
+                    continue;
+                }
+
+                wheelBinding.MatchSpecifications(wheelSpecification);
+
+                Debug.Assert(wheelBinding.StepSize > 0, $"Wheel index {index} has invalid step size {wheelBinding.StepSize}.");
+            }
+        }
+
+        /// <summary>
+        /// Ensure <see cref="WheelBindings"/> has the appropriate amount of elements, and trim/fill if not.
+        /// </summary>
+        /// <param name="wheelCount">The amount of wheels, and therefore elements, that the current instance should be instantiated with.</param>
+        private void MatchWheelBindingCount(int wheelCount)
+        {
+            // trim if we have too many bindings
+            int elementsToTrim = Math.Max(WheelBindings.Count - wheelCount, 0);
+            if (elementsToTrim > 0)
+            {
+                WheelBindings.RemoveRange(WheelBindings.Count - elementsToTrim, elementsToTrim);
+                Log.WriteNotify(nameof(BindingSettings), $"Too many wheels were configured. Trimmed the last {elementsToTrim} wheel configuration(s) out.", LogLevel.Warning);
             }
 
-            for (int i = WheelBindings.Count; i < wheelCount; i++)
-            {
-                var wheelBindingSettings = new WheelBindingSettings();
-                WheelBindings.Add(wheelBindingSettings);
-            }
+            // append if we have not enough bindings
+            int additionalNeeded = wheelCount - WheelBindings.Count;
+            Debug.Assert(additionalNeeded >= 0, "We didn't trim enough elements.");
 
-            for (int i = 0; i < wheelCount; i++)
-            {
-                var wheelBinding = WheelBindings[i];
-                wheelBinding.StepSize = GetDegreesPerStep(tabletSpecifications, i);
-
-                int buttonCountForWheel = (int)tabletSpecifications.Wheels![i].ButtonCount;
-                wheelBinding.WheelButtons.SetExpectedCount(buttonCountForWheel);
-
-                wheelBinding.ClockwiseActivationThreshold =
-                    VerifyWheelActivationThreshold(wheelBinding.ClockwiseActivationThreshold);
-
-                wheelBinding.CounterClockwiseActivationThreshold =
-                    VerifyWheelActivationThreshold(wheelBinding.CounterClockwiseActivationThreshold);
-            }
-
-            if (trimmed > 0)
-                Log.WriteNotify(nameof(BindingSettings), $"Too many wheels were configured. Trimmed the last {trimmed} wheel configuration(s) out.", LogLevel.Warning);
+            Debug.Assert(additionalNeeded == 0 || elementsToTrim == 0, "We tried to trim and add new wheel bindings in the same operation.");
+            if (additionalNeeded > 0)
+                WheelBindings.AddRange(Enumerable.Repeat(new WheelBindingSettings(), additionalNeeded));
 
             Debug.Assert(WheelBindings.Count == wheelCount, "WheelBindings.Count != wheelCount");
         }
 
+        /// <summary>
+        /// Ensure <see cref="PenButtons"/> is initialized with the proper amount of elements, with proper defaults.
+        /// </summary>
+        /// <param name="tabletSpecifications">The tablet specifications to validate <see cref="PenButtons"/> against.</param>
         private void AddPenButtons(TabletSpecifications tabletSpecifications)
         {
             uint buttonCount = tabletSpecifications.Pen.ButtonCount;
@@ -209,50 +241,6 @@ namespace OpenTabletDriver.Desktop.Profiles
                 PenButtons.Add(new PluginSettingStore(new AdaptiveBinding(PenAction.BarrelButton2)));
             if (buttonCount >= 3)
                 PenButtons.Add(new PluginSettingStore(new AdaptiveBinding(PenAction.BarrelButton3)));
-        }
-
-        private void SetupWheelDefaults(TabletSpecifications tabletSpecifications)
-        {
-            if (tabletSpecifications.Wheels == null) return;
-
-            Debug.Assert(WheelBindings.Count == tabletSpecifications.Wheels.Count);
-
-            for (int i = 0; i < tabletSpecifications.Wheels.Count; i++)
-            {
-                var wheelBinding = WheelBindings[i];
-                var wheelSpecification = tabletSpecifications.Wheels[i];
-
-                if (wheelSpecification.StepCount == null)
-                {
-                    Log.Write(nameof(BindingSettings), "Unable to determine wheel step count");
-                    continue;
-                }
-
-                wheelBinding.ClockwiseActivationThreshold =
-                    wheelBinding.CounterClockwiseActivationThreshold = (float)(360d / wheelSpecification.StepCount);
-
-                // TODO: Figure out good default settings for rotations
-                // wheelBinding.ClockwiseRotation = new PluginSettingStore(new KeyBinding { Key = "PageDown" });
-                // wheelBinding.CounterClockwiseRotation = new PluginSettingStore(new KeyBinding { Key = "PageUp" });
-            }
-        }
-
-        private static double GetDegreesPerStep(TabletSpecifications spec, int wheelIndex)
-        {
-            ArgumentNullException.ThrowIfNull(spec);
-
-            if (spec.Wheels != null && spec.Wheels.Count >= wheelIndex && spec.Wheels[wheelIndex].StepCount != null)
-                return 360d / spec.Wheels[wheelIndex].StepCount!.Value;
-
-            throw new InvalidOperationException("Provided TabletSpecifications does not define wheel step count for this wheel");
-        }
-
-        private static float VerifyWheelActivationThreshold(float threshold)
-        {
-            if (threshold > 0) return threshold;
-
-            Log.Write(nameof(BindingSettings), $"Forcing invalid wheel threshold value '{threshold}' to 1");
-            return 1;
         }
     }
 }

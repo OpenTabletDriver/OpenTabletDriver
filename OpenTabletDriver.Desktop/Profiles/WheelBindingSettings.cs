@@ -1,5 +1,8 @@
+using System;
 using Newtonsoft.Json;
 using OpenTabletDriver.Desktop.Reflection;
+using OpenTabletDriver.Plugin;
+using OpenTabletDriver.Plugin.Tablet;
 
 namespace OpenTabletDriver.Desktop.Profiles
 {
@@ -10,8 +13,6 @@ namespace OpenTabletDriver.Desktop.Profiles
     {
         private PluginSettingStoreCollection _wheelButtons = [];
 
-        // TODO: default values for these are current relied upon by UI StepSize behavior
-        //       It should be instead be initialized by TabletReference or similar
         private float _ct, _cct;
 
         private PluginSettingStore?
@@ -62,5 +63,46 @@ namespace OpenTabletDriver.Desktop.Profiles
             set => RaiseAndSetIfChanged(ref _stepSize, value);
             get => _stepSize;
         }
+
+        /// <summary>
+        /// Ensure the instance has the appropriate elements for <see cref="WheelButtons"/>,
+        /// handle changing <see cref="StepSize"/>s, and ensure wheel thresholds are initialized.
+        /// (<see cref="ClockwiseActivationThreshold"/> and <see cref="CounterClockwiseActivationThreshold"/>)
+        /// </summary>
+        /// <param name="wheelSpecifications">The wheel specifications to validate the current instance against.</param>
+        /// <exception cref="InvalidOperationException">If <paramref name="wheelSpecifications"/> does not contain a valid <see cref="WheelSpecifications.StepSize"/>.</exception>
+        public void MatchSpecifications(WheelSpecifications wheelSpecifications)
+        {
+            if (!wheelSpecifications.StepSize.HasValue)
+                throw new InvalidOperationException(
+                    "Cannot verify wheels against wheel specifications without a valid step size.");
+
+            var newStepSize = wheelSpecifications.StepSize.GetValueOrDefault();
+            // check if step size changed since last time (indicating the underlying tablet configuration changed)
+            var oldStepSize = StepSize.GetValueOrDefault();
+            if (StepSize.HasValue && Math.Abs(oldStepSize - newStepSize) > 0.001)
+            {
+                var newRatio = newStepSize / oldStepSize;
+                Log.Write(nameof(WheelBindingSettings), $"Your tablet has had its wheel step size changed since last time. Your wheel thresholds have been multiplied by '{newRatio}'.");
+
+                if (ClockwiseActivationThreshold > 0)
+                    ClockwiseActivationThreshold *= (float)newRatio;
+
+                if (CounterClockwiseActivationThreshold > 0)
+                    CounterClockwiseActivationThreshold *= (float)newRatio;
+            }
+
+            StepSize = newStepSize;
+            WheelButtons.SetExpectedCount((int)wheelSpecifications.ButtonCount);
+
+            ClockwiseActivationThreshold =
+                VerifyWheelActivationThreshold(ClockwiseActivationThreshold, newStepSize);
+
+            CounterClockwiseActivationThreshold =
+                VerifyWheelActivationThreshold(CounterClockwiseActivationThreshold, newStepSize);
+        }
+
+        private static float VerifyWheelActivationThreshold(float threshold, double stepSize) =>
+            threshold >= stepSize ? threshold : (float)stepSize;
     }
 }
