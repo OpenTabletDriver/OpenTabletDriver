@@ -41,9 +41,9 @@ namespace OpenTabletDriver.Desktop.Updater
         public event Action<string>? RollbackCreated;
         public event Action<Update>? UpdateInstalled;
 
-        public async Task<UpdateInfo?> CheckForUpdates()
+        public async Task<UpdateInfo?> CheckForUpdates(CancellationToken ct = default)
         {
-            var update = await CheckForUpdatesCore();
+            var update = await CheckForUpdatesCore(ct);
             if (update == null || update.Version <= CurrentVersion)
                 return null;
 
@@ -125,7 +125,7 @@ namespace OpenTabletDriver.Desktop.Updater
             }
         }
 
-        protected abstract Task<UpdateInfo?> CheckForUpdatesCore();
+        protected abstract Task<UpdateInfo?> CheckForUpdatesCore(CancellationToken ct = default);
 
         protected virtual void RunElevated(Update update, string binaryRollback)
         {

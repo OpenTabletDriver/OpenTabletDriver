@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
+using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using OpenTabletDriver.Desktop.Compression;
@@ -119,22 +120,22 @@ namespace OpenTabletDriver.Desktop.Reflection.Metadata
             return GetSHA256(stream) == SHA256;
         }
 
-        public async Task<Stream> GetDownloadStream()
+        public async Task<Stream> GetDownloadStream(CancellationToken ct = default)
         {
             ArgumentException.ThrowIfNullOrEmpty(DownloadUrl);
 
             using var client = PluginMetadataCollection.GetClient();
 
-            return await client.GetStreamAsync(DownloadUrl);
+            return await client.GetStreamAsync(DownloadUrl, ct);
         }
 
-        public async Task DownloadAsync(string outputDirectory)
+        public async Task DownloadAsync(string outputDirectory, CancellationToken ct = default)
         {
-            await using (var httpStream = await GetDownloadStream())
+            await using (var httpStream = await GetDownloadStream(ct))
             using (var stream = new MemoryStream())
             {
                 // Download into memory
-                await httpStream.CopyToAsync(stream);
+                await httpStream.CopyToAsync(stream, ct);
                 stream.Position = 0;
 
                 // Verify SHA256 hash
