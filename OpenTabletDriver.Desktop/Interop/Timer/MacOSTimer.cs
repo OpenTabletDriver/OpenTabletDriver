@@ -1,12 +1,13 @@
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Threading;
 using OpenTabletDriver.Native.Linux;
 using OpenTabletDriver.Native.OSX.Timers;
 using OpenTabletDriver.Plugin;
-using OpenTabletDriver.Plugin.Timers;
 using static OpenTabletDriver.Native.OSX.Timers.Timers;
 using static OpenTabletDriver.Native.Posix.Utility;
+using ITimer = OpenTabletDriver.Plugin.Timers.ITimer;
 using Thread = System.Threading.Thread;
 
 namespace OpenTabletDriver.Desktop.Interop.Timer
@@ -17,7 +18,7 @@ namespace OpenTabletDriver.Desktop.Interop.Timer
 
         private Thread? thread;
         private int kqueue;
-        private readonly object stateLock = new();
+        private readonly Lock stateLock = new();
 
         public MacOSTimer()
         {

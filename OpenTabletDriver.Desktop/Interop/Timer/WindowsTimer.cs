@@ -1,8 +1,9 @@
 using System;
 using System.Runtime.InteropServices;
+using System.Threading;
 using OpenTabletDriver.Native.Windows.Timers;
 using OpenTabletDriver.Plugin;
-using OpenTabletDriver.Plugin.Timers;
+using ITimer = OpenTabletDriver.Plugin.Timers.ITimer;
 
 namespace OpenTabletDriver.Desktop.Interop.Timer
 {
@@ -20,7 +21,7 @@ namespace OpenTabletDriver.Desktop.Interop.Timer
         private FallbackTimer? fallbackTimer;
         private readonly TimerCallback callbackDelegate;
         private readonly GCHandle callbackHandle;
-        private readonly object stateLock = new object();
+        private readonly Lock stateLock = new();
 
         public bool Enabled { private set; get; }
         public float Interval { set; get; } = 1;
