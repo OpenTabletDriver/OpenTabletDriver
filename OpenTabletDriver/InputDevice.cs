@@ -8,7 +8,7 @@ using OpenTabletDriver.Plugin.Tablet;
 
 namespace OpenTabletDriver
 {
-    public class InputDevice : DeviceReader<IDeviceReport>
+    public sealed class InputDevice : DeviceReader<IDeviceReport>
     {
         private readonly uint _featureInitDelayMs;
         private const string DELAY_ATTRIBUTE_KEY_NAME = "FeatureInitDelayMs";
@@ -30,13 +30,13 @@ namespace OpenTabletDriver
         /// <summary>
         /// The tablet configuration referring to this device.
         /// </summary>
-        public TabletConfiguration Configuration { private set; get; }
+        public TabletConfiguration Configuration { get; }
 
         /// <summary>
         /// The device identifier used to detect this device.
         /// </summary>
         /// <value></value>
-        public DeviceIdentifier Identifier { private set; get; }
+        public DeviceIdentifier Identifier { get; }
 
         protected override bool Initialize()
         {
