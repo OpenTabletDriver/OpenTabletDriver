@@ -37,7 +37,6 @@ namespace OpenTabletDriver.UX.RPC
         protected override void OnConnected()
         {
             Debug.Assert(IsConnected, $"{nameof(OnConnected)} called without being connected");
-            base.OnConnected();
 
             Instance.Message += (sender, e) =>
                 Application.Instance.AsyncInvoke(() => Message?.Invoke(sender, e));
@@ -47,6 +46,9 @@ namespace OpenTabletDriver.UX.RPC
                 Application.Instance.AsyncInvoke(() => TabletsChanged?.Invoke(sender, e));
             Instance.Resynchronize += (sender, e) =>
                 Application.Instance.AsyncInvoke(() => Resynchronize?.Invoke(sender, e));
+
+            // run base.OnConnected() last as it emits connection state to the user - we risk losing events otherwise
+            base.OnConnected();
         }
 
         // No OnDisconnected() needed, StreamJsonRpc automatically unsubscribes events on disconnect, see https://microsoft.github.io/vs-streamjsonrpc/docs/disconnecting.html
