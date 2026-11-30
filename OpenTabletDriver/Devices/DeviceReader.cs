@@ -8,9 +8,9 @@ using OpenTabletDriver.Plugin.Tablet;
 
 namespace OpenTabletDriver.Devices
 {
-    public class DeviceReader : IDisposable
+    public abstract class DeviceReader : IDisposable
     {
-        public DeviceReader(IDeviceEndpoint endpoint, IReportParser<IDeviceReport> reportParser)
+        protected DeviceReader(IDeviceEndpoint endpoint, IReportParser<IDeviceReport> reportParser)
         {
             Endpoint = endpoint;
             Parser = reportParser ?? throw new ArgumentNullException(nameof(reportParser));
