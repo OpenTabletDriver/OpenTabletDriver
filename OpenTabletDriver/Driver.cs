@@ -33,7 +33,7 @@ namespace OpenTabletDriver
 
         public ICompositeDeviceHub CompositeDeviceHub { get; }
         public ImmutableArray<InputDeviceTree> InputDevices => _inputDeviceTrees;
-        public IEnumerable<TabletReference> Tablets => InputDevices.Select(c => c.CreateReference());
+        public IEnumerable<TabletReference> Tablets => InputDevices.Select(c => c.TabletReference);
 
         private Dictionary<IDeviceEndpoint, Dictionary<byte, string?>> DeviceStringCache = [];
 
@@ -79,7 +79,7 @@ namespace OpenTabletDriver
                             }, tree);
 
                             // use here, we do this to avoid using an _inputDeviceTrees that may have been updated
-                            TabletsChanged?.Invoke(this, updatedTrees.Select(c => c.CreateReference()));
+                            TabletsChanged?.Invoke(this, updatedTrees.Select(c => c.TabletReference));
                         };
                     }
                 }
