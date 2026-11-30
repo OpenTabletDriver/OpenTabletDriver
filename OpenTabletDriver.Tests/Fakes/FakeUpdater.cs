@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using OpenTabletDriver.Desktop.Updater;
 using OpenTabletDriver.Tests.Fakes;
@@ -45,7 +46,7 @@ namespace OpenTabletDriver.Tests.Updater
             static void Throw(Update update) => throw new TException();
         }
 
-        protected override Task<UpdateInfo?> CheckForUpdatesCore()
+        protected override Task<UpdateInfo?> CheckForUpdatesCore(CancellationToken ct = default)
         {
             if (_update is null)
                 return Task.FromResult<UpdateInfo?>(null);

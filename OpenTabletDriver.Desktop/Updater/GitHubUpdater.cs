@@ -1,5 +1,6 @@
 using System;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using Octokit;
 using OpenTabletDriver.Plugin;
@@ -23,7 +24,7 @@ namespace OpenTabletDriver.Desktop.Updater
 
         protected abstract Task<Update> Download(Release release, Version version);
 
-        protected override async Task<UpdateInfo?> CheckForUpdatesCore()
+        protected override async Task<UpdateInfo?> CheckForUpdatesCore(CancellationToken ct = default)
         {
             try
             {
