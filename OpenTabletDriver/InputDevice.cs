@@ -16,7 +16,6 @@ namespace OpenTabletDriver
         public InputDevice(IDriver driver, IDeviceEndpoint device, TabletConfiguration configuration, DeviceIdentifier identifier)
             : base(device, driver.GetReportParser(identifier))
         {
-            Endpoint = device;
             Configuration = configuration;
             Identifier = identifier;
 
