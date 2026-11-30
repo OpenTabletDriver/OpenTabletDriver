@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Text;
+using OpenTabletDriver.Interop;
 using OpenTabletDriver.SystemDrivers.InfoProviders;
 
 namespace OpenTabletDriver.SystemDrivers
@@ -53,6 +55,62 @@ namespace OpenTabletDriver.SystemDrivers
                 .Where(i => i != null)
                 .GroupBy(i => i!.Name)
                 .Select(g => g.First()).Cast<DriverInfo>();
+        }
+
+        private static readonly string s_WikiUrl =
+            $"https://opentabletdriver.net/Wiki/FAQ/{SystemInterop.CurrentPlatform}";
+
+        /// <summary>
+        /// Wrapper function for <see cref="GetDriverInfos"/>
+        /// </summary>
+        /// <returns>A string enumerable per driver found. No strings means no conflicting drivers were found.</returns>
+        public static IEnumerable<string> GetDriverConflictStrings()
+        {
+            foreach (var driverInfo in GetDriverInfos())
+            {
+                var message = new StringBuilder();
+                message.Append($"'{driverInfo.Name}' driver is detected.");
+
+                if (driverInfo.Status.HasFlag(DriverStatus.Blocking))
+                    message.Append(" It will block detection of tablets.");
+                if (driverInfo.Status.HasFlag(DriverStatus.Flaky))
+                    message.Append(" It will cause flaky support to tablets.");
+                if (driverInfo.Status.HasFlag(DriverStatus.Uncertain))
+                    message.Append(" It may be a false positive.");
+
+                var processStrings = safeGetProcessDetails(driverInfo.Processes);
+                message.Append($" Processes found: [" + string.Join(", ", processStrings) + "].");
+
+                message.Append($" If any problems arise, visit '{s_WikiUrl}'.");
+
+                yield return message.ToString();
+            }
+        }
+
+        private static IEnumerable<string> safeGetProcessDetails(Process[] processes)
+        {
+            foreach (var driverProcess in processes)
+            {
+                var details = "";
+                try
+                {
+                    details += driverProcess.ProcessName;
+                }
+                catch
+                {
+                    details += "Failed to get ProcessName";
+                }
+
+                try
+                {
+                    details += ": " + driverProcess.MainModule?.FileName;
+                }
+                catch
+                {
+                    details += ": Failed to get FileName";
+                }
+                yield return details;
+            }
         }
 
         internal static Process[] SystemProcesses { get; private set; } = [];
