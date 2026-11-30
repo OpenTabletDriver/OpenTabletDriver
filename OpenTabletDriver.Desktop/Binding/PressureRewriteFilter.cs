@@ -22,7 +22,7 @@ namespace OpenTabletDriver.Desktop.Binding
 
         public required uint MaxPenPressure { get; init; }
 
-        public void Consume(IDeviceReport? report)
+        public void Consume(IDeviceReport report)
         {
             if (report is ITabletReport tabletReport && tabletReport.Pressure != MaxPenPressure)
             {
@@ -42,7 +42,7 @@ namespace OpenTabletDriver.Desktop.Binding
             Emit?.Invoke(report);
         }
 
-        public event Action<IDeviceReport?>? Emit;
+        public event Action<IDeviceReport>? Emit;
         public PipelinePosition Position => PipelinePosition.PreTransform;
     }
 }
