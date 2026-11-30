@@ -237,7 +237,7 @@ namespace OpenTabletDriver.Daemon
 
                 foreach (var dev in Driver.InputDevices)
                 {
-                    var tabletReference = dev.CreateReference();
+                    var tabletReference = dev.TabletReference;
                     string group = dev.Properties.Name;
                     var profile = Settings.Profiles[dev];
 

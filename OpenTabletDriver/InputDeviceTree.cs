@@ -28,6 +28,8 @@ namespace OpenTabletDriver
                     }
                 };
             }
+
+            TabletReference = new TabletReference(Properties, InputDevices.Select(c => c.Identifier));
         }
 
         private bool _connected = true;
@@ -43,7 +45,7 @@ namespace OpenTabletDriver
         /// </summary>
         public IOutputMode? OutputMode { set; get; }
 
-        public TabletReference CreateReference() => new TabletReference(Properties, InputDevices.Select(c => c.Identifier));
+        public TabletReference TabletReference { get; }
 
         private void HandleReport(object? sender, IDeviceReport report)
         {
@@ -53,6 +55,6 @@ namespace OpenTabletDriver
             }
         }
 
-        public static implicit operator TabletReference(InputDeviceTree deviceGroup) => deviceGroup.CreateReference();
+        public static implicit operator TabletReference(InputDeviceTree deviceGroup) => deviceGroup.TabletReference;
     }
 }
