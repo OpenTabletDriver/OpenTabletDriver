@@ -11,7 +11,7 @@ namespace OpenTabletDriver.Desktop.Interop
 
     public class SleepDetector : ISleepDetector
     {
-        private readonly object sync = new();
+        private readonly Lock sync = new();
         private Task? task;
         private CancellationTokenSource? cts;
         private event Action? slept;

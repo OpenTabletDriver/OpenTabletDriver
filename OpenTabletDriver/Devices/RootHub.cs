@@ -26,7 +26,7 @@ namespace OpenTabletDriver.Devices
             Log.Write(nameof(RootHub), $"Initialized internal child hubs: {string.Join(", ", hubs.Select(h => h.GetType().Name))}", LogLevel.Debug);
         }
 
-        private readonly object syncObject = new();
+        private readonly Lock syncObject = new();
         private readonly HashSet<IDeviceHub> internalHubs;
         private readonly HashSet<IDeviceHub> hubs;
         private List<IDeviceEndpoint> oldEndpoints = [];

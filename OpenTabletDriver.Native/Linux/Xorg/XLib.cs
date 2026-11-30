@@ -1,5 +1,6 @@
 using System;
 using System.Runtime.InteropServices;
+using System.Threading;
 
 namespace OpenTabletDriver.Native.Linux.Xorg
 {
@@ -10,7 +11,7 @@ namespace OpenTabletDriver.Native.Linux.Xorg
     public class XLib
     {
         private const string libX11 = "libX11.so.6";
-        private static object Lock = new object();
+        private static Lock Lock = new Lock();
 
         [DllImport(libX11, EntryPoint = "XOpenDisplay")]
         private extern unsafe static IntPtr sys_XOpenDisplay(char* display);
