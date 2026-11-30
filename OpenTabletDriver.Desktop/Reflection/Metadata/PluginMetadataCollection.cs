@@ -37,15 +37,15 @@ namespace OpenTabletDriver.Desktop.Reflection.Metadata
             return client;
         }
 
-        public static async Task<PluginMetadataCollection> DownloadAsync()
+        public static Task<PluginMetadataCollection> DownloadAsync()
         {
-            return await DownloadAsync(REPOSITORY_OWNER, REPOSITORY_NAME);
+            return DownloadAsync(REPOSITORY_OWNER, REPOSITORY_NAME);
         }
 
-        public static async Task<PluginMetadataCollection> DownloadAsync(string owner, string name, string gitRef = "")
+        public static Task<PluginMetadataCollection> DownloadAsync(string owner, string name, string gitRef = "")
         {
             string archiveUrl = $"https://api.github.com/repos/{owner}/{name}/tarball/{gitRef}";
-            return await DownloadAsync(archiveUrl);
+            return DownloadAsync(archiveUrl);
         }
 
         public static async Task<PluginMetadataCollection> DownloadAsync(string archiveUrl)
