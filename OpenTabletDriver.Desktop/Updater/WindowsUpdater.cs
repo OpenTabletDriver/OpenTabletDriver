@@ -6,9 +6,12 @@ using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Octokit;
+using OpenTabletDriver.Plugin;
+using OpenTabletDriver.Plugin.Attributes;
 
 namespace OpenTabletDriver.Desktop.Updater
 {
+    [SupportedPlatform(PluginPlatform.Windows)]
     public sealed class WindowsUpdater : GitHubUpdater
     {
         public WindowsUpdater(AppInfo appInfo, IGitHubClient client)

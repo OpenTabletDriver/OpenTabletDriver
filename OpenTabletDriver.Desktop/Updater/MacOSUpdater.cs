@@ -7,10 +7,13 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using ICSharpCode.SharpZipLib.Tar;
 using Octokit;
+using OpenTabletDriver.Plugin;
+using OpenTabletDriver.Plugin.Attributes;
 
 #pragma warning disable 618
 namespace OpenTabletDriver.Desktop.Updater
 {
+    [SupportedPlatform(PluginPlatform.MacOS)]
     public class MacOSUpdater : GitHubUpdater
     {
         public MacOSUpdater(AppInfo appInfo, IGitHubClient client)
