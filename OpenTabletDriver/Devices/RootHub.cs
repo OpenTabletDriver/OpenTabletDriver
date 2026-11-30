@@ -113,12 +113,12 @@ namespace OpenTabletDriver.Devices
 
             if (version == lastVersion)
             {
-                Log.Write(nameof(RootHub), "Invoking DevicesChanged", LogLevel.Debug);
+                Log.Debug(nameof(RootHub), "Invoking DevicesChanged");
                 DevicesChanged?.Invoke(this, new DevicesChangedEventArgs(oldEndpoints, endpoints));
             }
             else
             {
-                Log.Write(nameof(RootHub), $"Debounced {sender?.GetType().Name}'s DevicesChanged event");
+                Log.Debug(nameof(RootHub), $"Debounced {sender?.GetType().Name}'s DevicesChanged event");
             }
 
             Interlocked.Decrement(ref currentlyDebouncing);
