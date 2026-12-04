@@ -738,31 +738,32 @@ namespace OpenTabletDriver.Daemon
             return Task.CompletedTask;
         }
 
+        /// <summary>
+        /// Initialize platform-specific settings such as enabling higher resolution native timers.
+        /// </summary>
         private static void InitializePlatform()
         {
-            switch (SystemInterop.CurrentPlatform)
+            if (OperatingSystem.IsWindows())
             {
-                case PluginPlatform.Windows:
-                    Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.High;
+                Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.High;
 
-                    if (Environment.OSVersion.Version.Build >= 22000) // Windows 11
+                if (OperatingSystem.IsWindowsVersionAtLeast(11))
+                {
+                    unsafe
                     {
-                        unsafe
-                        {
-                            var state = Native.Windows.Windows.PowerThrottlingState.Create();
-                            state.ControlMask = (int)Native.Windows.Windows.PowerThrottlingStateMask.IgnoreTimerResolution;
+                        var state = Native.Windows.Windows.PowerThrottlingState.Create();
+                        state.ControlMask = (int)Native.Windows.Windows.PowerThrottlingStateMask.IgnoreTimerResolution;
 
-                            if (!Native.Windows.Windows.SetProcessInformation(
+                        if (!Native.Windows.Windows.SetProcessInformation(
                                 Process.GetCurrentProcess().Handle,
                                 Native.Windows.Windows.ProcessInformationClass.ProcessPowerThrottling,
                                 (IntPtr)Unsafe.AsPointer(ref state),
                                 Unsafe.SizeOf<Native.Windows.Windows.PowerThrottlingState>()))
-                            {
-                                Log.Write("Platform", "Failed to allow management of timer resolution, asynchronous filters may have lower timing resolution when OTD is minimized.", LogLevel.Error);
-                            }
+                        {
+                            Log.Write("Platform", "Failed to allow management of timer resolution, asynchronous filters may have lower timing resolution when OTD is minimized.", LogLevel.Error);
                         }
                     }
-                    break;
+                }
             }
         }
     }
