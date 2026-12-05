@@ -661,9 +661,11 @@ namespace OpenTabletDriver.Daemon
 
         public Task SendFeatureInit(int vid, int pid, string strInterface, byte[] initData)
         {
-            var tablet = Driver.CompositeDeviceHub.GetDevices().FirstOrDefault(d => d.VendorID == vid && d.ProductID == pid && d.DeviceAttributes.TryGetValue("USB_INTERFACE_NUMBER", out var identifierInterface) && identifierInterface == strInterface);
-            if (tablet == null)
+            var possibleEndpoints = Driver.CompositeDeviceHub.GetDevices().Where(d => d.VendorID == vid && d.ProductID == pid && d.DeviceAttributes.TryGetValue("USB_INTERFACE_NUMBER", out var identifierInterface) && (identifierInterface ?? "0") == strInterface);
+            if (possibleEndpoints.Count() == 0)
                 throw new IOException("Device not found");
+
+            var tablet = possibleEndpoints.First(x => x.InputReportLength > 0) ?? possibleEndpoints.First();
 
             tablet.OpenAndSendFeatureInit(initData);
 
@@ -672,9 +674,11 @@ namespace OpenTabletDriver.Daemon
 
         public Task SendOutputInit(int vid, int pid, string strInterface, byte[] initData)
         {
-            var tablet = Driver.CompositeDeviceHub.GetDevices().FirstOrDefault(d => d.VendorID == vid && d.ProductID == pid && d.DeviceAttributes.TryGetValue("USB_INTERFACE_NUMBER", out var identifierInterface) && identifierInterface == strInterface);
-            if (tablet == null)
+            var possibleEndpoints = Driver.CompositeDeviceHub.GetDevices().Where(d => d.VendorID == vid && d.ProductID == pid && d.DeviceAttributes.TryGetValue("USB_INTERFACE_NUMBER", out var identifierInterface) && (identifierInterface ?? "0") == strInterface);
+            if (possibleEndpoints.Count() == 0)
                 throw new IOException("Device not found");
+
+            var tablet = possibleEndpoints.First(x => x.InputReportLength > 0) ?? possibleEndpoints.First();
 
             tablet.OpenAndSendOutputInit(initData);
 
