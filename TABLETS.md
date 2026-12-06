@@ -137,6 +137,7 @@
 | Wacom CTL-690                      |     Supported     |
 | Wacom DTC-121                      |     Supported     |
 | Wacom DTC-133                      |     Supported     |
+| Wacom DTH-1320                     |     Supported     |
 | Wacom Cintiq 16 (DTK-1660)         |     Supported     |
 | Wacom ET-0405-U                    |     Supported     |
 | Wacom ET-0405A-U                   |     Supported     |
@@ -334,7 +335,6 @@
 | Wacom CTH-461                      |  Missing Features | Tablet buttons and touch are not yet supported.
 | Wacom CTL-4100WL                   |  Missing Features | Wireless is not yet supported, center button reports as 5th aux button.
 | Wacom CTL-6100WL                   |  Missing Features | Wireless is not yet supported, center button reports as 5th aux button.
-| Wacom DTH-1320                     |  Missing Features | Touch is not yet supported.
 | Wacom Movink 13 (DTH-135)          |  Missing Features | Touch is not yet supported.
 | Wacom Cintiq 22HD Touch (DTH-2200) |  Missing Features | Touch is not yet supported / Aux functionality has not been verified, see https://github.com/OpenTabletDriver/OpenTabletDriver/issues/5206
 | Wacom Cintiq Pro 22 (DTH-227)      |  Missing Features | Touch is not yet supported.
