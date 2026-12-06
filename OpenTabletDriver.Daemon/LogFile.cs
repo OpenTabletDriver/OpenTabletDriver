@@ -64,7 +64,24 @@ namespace OpenTabletDriver.Daemon
 
         public IEnumerable<LogMessage> Read()
         {
-            using var file = File.Open(_fileName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            FileStream? stream = null;
+            try
+            {
+                stream = File.Open(_fileName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            }
+            catch (FileNotFoundException)
+            {
+                // The active log file can be deleted while the daemon is running.
+            }
+            catch (DirectoryNotFoundException)
+            {
+                // Its directory can also be removed as part of log cleanup.
+            }
+
+            if (stream == null)
+                yield break;
+
+            using var file = stream;
             using var reader = new StreamReader(file);
             using var jsonReader = new JsonTextReader(reader);
 
