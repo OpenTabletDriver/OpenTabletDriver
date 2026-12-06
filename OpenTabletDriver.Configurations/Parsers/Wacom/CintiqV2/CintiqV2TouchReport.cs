@@ -27,6 +27,7 @@ namespace OpenTabletDriver.Configurations.Parsers.Wacom.CintiqV2
                     Touches[touchID] = null;
                 else
                 {
+                    // TODO: Implement contact Width & Height
                     Touches[touchID] = new TouchPoint
                     {
                         TouchID = touchID,
@@ -35,6 +36,13 @@ namespace OpenTabletDriver.Configurations.Parsers.Wacom.CintiqV2
                             X = Unsafe.ReadUnaligned<ushort>(ref report[3 + offset]),
                             Y = Unsafe.ReadUnaligned<ushort>(ref report[5 + offset]),
                         },
+                        /*
+                        Size = new Size
+                        {
+                            Width = report[7 + offset],
+                            Height = report[8 + offset],
+                        },
+                        */
                     };
                 }
             }
