@@ -18,15 +18,15 @@ namespace OpenTabletDriver.Console
         /// </remarks>
         public static async Task<bool> EnsureDaemonReady()
         {
+            if (Driver.IsConnected) return true;
+
             if (!Instance.Exists("OpenTabletDriver.Daemon"))
             {
                 await System.Console.Error.WriteLineAsync("OpenTabletDriver Daemon not running");
                 return false;
             }
 
-            if (!Driver.IsConnected)
-                await Driver.Connect();
-
+            await Driver.Connect();
             AppInfo.Current = await Driver.Instance!.GetApplicationInfo();
 
             if (!pluginsLoaded)
