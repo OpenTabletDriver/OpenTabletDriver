@@ -554,7 +554,7 @@ namespace OpenTabletDriver.Console
 
                 await using (var fs = File.OpenRead(path))
                     settings = Serialization.Deserialize<Settings>(fs)
-                        ?? throw new InvalidOperationException($"Unable to deserialize settings: {path}");
+                               ?? throw new InvalidOperationException($"Unable to deserialize settings: {path}");
 
                 if (oldHash.Equals(newHash))
                 {
