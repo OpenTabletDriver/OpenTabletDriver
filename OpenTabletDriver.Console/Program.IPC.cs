@@ -28,12 +28,7 @@ namespace OpenTabletDriver.Console
 
             await Driver.Connect();
             AppInfo.Current = await Driver.Instance!.GetApplicationInfo();
-
-            if (!pluginsLoaded)
-            {
-                pluginsLoaded = true;
-                AppInfo.PluginManager.Load();
-            }
+            AppInfo.PluginManager.Load();
 
             return true;
         }
