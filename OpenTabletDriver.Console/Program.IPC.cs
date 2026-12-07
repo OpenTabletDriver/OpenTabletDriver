@@ -20,7 +20,7 @@ namespace OpenTabletDriver.Console
         {
             if (!Instance.Exists("OpenTabletDriver.Daemon"))
             {
-                System.Console.WriteLine("OpenTabletDriver Daemon not running");
+                await System.Console.Error.WriteLineAsync("OpenTabletDriver Daemon not running");
                 return false;
             }
 
