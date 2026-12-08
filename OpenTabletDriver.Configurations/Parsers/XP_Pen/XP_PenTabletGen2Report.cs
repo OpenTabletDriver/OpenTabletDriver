@@ -6,7 +6,7 @@ namespace OpenTabletDriver.Configurations.Parsers.XP_Pen
 {
     public struct XP_PenTabletGen2Report : ITabletReport, ITiltReport, IEraserReport
     {
-        public XP_PenTabletGen2Report(byte[] report)
+        public XP_PenTabletGen2Report(byte[] report, int pressureBitResolution = 0x1FFF)
         {
             Raw = report;
 
@@ -15,7 +15,7 @@ namespace OpenTabletDriver.Configurations.Parsers.XP_Pen
                 X = Unsafe.ReadUnaligned<ushort>(ref report[2]) | report[10] << 16,
                 Y = Unsafe.ReadUnaligned<ushort>(ref report[4]) | report[11] << 16
             };
-            Pressure = (uint)((Unsafe.ReadUnaligned<ushort>(ref report[6]) & 0x1FFF) | (report[13] & 0x01) << 13);
+            Pressure = (uint)((Unsafe.ReadUnaligned<ushort>(ref report[6]) & pressureBitResolution) | (report[13] & 0x01) << 13);
             Eraser = report[1].IsBitSet(3);
 
             PenButtons =
