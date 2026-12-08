@@ -258,25 +258,29 @@ namespace OpenTabletDriver.UX.Controls.Output
             if (!handlingForcedArConstraint && !handlingSettingsChanging && display.LockToUsableArea && display.Area != null)
             {
                 handlingForcedArConstraint = true;
-                Debug.Assert(display.FullAreaBounds.HasValue);
-                var fullBounds = display.FullAreaBounds.Value;
+                ApplyAreaConstraint(display);
+                handlingForcedArConstraint = false;
+            }
+        }
 
-                if (fullBounds.Width != 0 && fullBounds.Height != 0)
+        internal static void ApplyAreaConstraint(AreaDisplay display)
+        {
+            Debug.Assert(display.FullAreaBounds.HasValue);
+            var fullBounds = display.FullAreaBounds.Value;
+
+            if (fullBounds.Width != 0 && fullBounds.Height != 0 && display.Area != null)
+            {
+                if (display.Area.Rotation % 180 == 0)
                 {
-                    if (display.Area.Rotation % 180 == 0)
-                    {
-                        if (display.Area.Width > fullBounds.Width)
-                            display.Area.Width = fullBounds.Width;
-                        if (display.Area.Height > fullBounds.Height)
-                            display.Area.Height = fullBounds.Height;
-                    }
-
-                    var correction = GetOutOfBoundsAmount(display, display.Area.X, display.Area.Y);
-                    display.Area.X -= correction.X;
-                    display.Area.Y -= correction.Y;
+                    if (display.Area.Width > fullBounds.Width)
+                        display.Area.Width = fullBounds.Width;
+                    if (display.Area.Height > fullBounds.Height)
+                        display.Area.Height = fullBounds.Height;
                 }
 
-                handlingForcedArConstraint = false;
+                var correction = GetOutOfBoundsAmount(display, display.Area.X, display.Area.Y);
+                display.Area.X -= correction.X;
+                display.Area.Y -= correction.Y;
             }
         }
 

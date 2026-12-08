@@ -142,6 +142,20 @@ namespace OpenTabletDriver.UX.Controls.Output
             ignoreOutsideAreaCmd.CheckedBinding.Cast<bool>().Bind(IgnoreOutsideAreaBinding);
         }
 
+        internal void DisableAspectRatioLock()
+        {
+            if (lockArCmd == null)
+                return;
+
+            for (int i = ContextMenu.Items.Count - 1; i >= 0; i--)
+            {
+                if (ContextMenu.Items[i].Command == lockArCmd)
+                    ContextMenu.Items.RemoveAt(i);
+            }
+
+            this.ToolTip = "You can right click the area editor to adjust alignment, clamping, or resize the area.";
+        }
+
         private async Task ConvertAreaDialog()
         {
             var converter = new AreaConverterDialog

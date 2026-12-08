@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using Eto.Drawing;
 using Eto.Forms;
+using OpenTabletDriver.Desktop.Output;
 using OpenTabletDriver.Desktop.Profiles;
 using OpenTabletDriver.Desktop.Reflection;
 using OpenTabletDriver.Plugin.Output;
@@ -29,7 +30,8 @@ namespace OpenTabletDriver.UX.Controls.Output
                 }
             };
 
-            absoluteModeEditor.SettingsBinding.Bind(ProfileBinding.Child(p => p!.AbsoluteModeSettings));
+            absoluteSettingsBinding = ProfileBinding.Child(p => p!.AbsoluteModeSettings);
+            absoluteSettingsBinding.DataValueChanged += (_, _) => SyncAbsoluteSettings();
             relativeModeEditor.SettingsBinding.Bind(ProfileBinding.Child(p => p!.RelativeModeSettings));
 
             outputModeSelector.SelectedItemBinding.Convert<PluginSettingStore?>(
@@ -87,8 +89,10 @@ namespace OpenTabletDriver.UX.Controls.Output
             }
         }
 
+        private readonly DirectBinding<AbsoluteModeSettings?> absoluteSettingsBinding;
         private Panel editorContainer = new Panel();
         private AbsoluteModeEditor absoluteModeEditor = new AbsoluteModeEditor();
+        private PassthroughArtistModeEditor passthroughArtistModeEditor = new PassthroughArtistModeEditor();
         private RelativeModeEditor relativeModeEditor = new RelativeModeEditor();
         private TypeDropDown<IOutputMode> outputModeSelector = new TypeDropDown<IOutputMode> { Width = 300 };
         private Label outputModeUnsupported = new Label { Text = "No supported output mode selected.", TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
@@ -96,18 +100,12 @@ namespace OpenTabletDriver.UX.Controls.Output
 
         public void SetTabletSize(TabletReference tablet)
         {
-            var tabletAreaEditor = absoluteModeEditor.tabletAreaEditor;
-            if (tablet.Properties.Specifications.Digitizer is DigitizerSpecifications digitizer)
-            {
-                tabletAreaEditor.AreaBounds =
-                [
-                    new RectangleF(0, 0, digitizer.Width, digitizer.Height),
-                ];
-            }
-            else
-            {
-                tabletAreaEditor.AreaBounds = null;
-            }
+            RectangleF[]? bounds = tablet.Properties.Specifications.Digitizer is DigitizerSpecifications digitizer
+                ? [new RectangleF(0, 0, digitizer.Width, digitizer.Height)]
+                : null;
+
+            absoluteModeEditor.tabletAreaEditor.AreaBounds = bounds;
+            passthroughArtistModeEditor.tabletAreaEditor.AreaBounds = bounds;
         }
 
         public void SetDisplaySize(IEnumerable<IDisplay>? displays)
@@ -121,22 +119,35 @@ namespace OpenTabletDriver.UX.Controls.Output
         private void UpdateOutputMode(PluginSettingStore? store)
         {
             bool showAbsolute = false;
+            bool showPassthrough = false;
             bool showRelative = false;
 
             if (store?.GetTypeInfo<IOutputMode>() is TypeInfo outputMode)
             {
                 showAbsolute = outputMode.IsSubclassOf(typeof(AbsoluteOutputMode));
+                showPassthrough = outputMode == typeof(LinuxPassthroughArtistMode) || outputMode.IsSubclassOf(typeof(LinuxPassthroughArtistMode));
                 showRelative = outputMode.IsSubclassOf(typeof(RelativeOutputMode));
             }
 
             if (showAbsolute)
                 editorContainer.Content = absoluteModeEditor;
+            else if (showPassthrough)
+                editorContainer.Content = passthroughArtistModeEditor;
             else if (showRelative)
                 editorContainer.Content = relativeModeEditor;
             else if (Profile != null)
                 editorContainer.Content = outputModeUnsupported;
             else
                 editorContainer.Content = tabletUnavailable;
+
+            SyncAbsoluteSettings();
+        }
+
+        private void SyncAbsoluteSettings()
+        {
+            var settings = absoluteSettingsBinding.DataValue;
+            absoluteModeEditor.Settings = editorContainer.Content == absoluteModeEditor ? settings : null;
+            passthroughArtistModeEditor.Settings = editorContainer.Content == passthroughArtistModeEditor ? settings : null;
         }
     }
 }
