@@ -5,12 +5,16 @@ using OpenTabletDriver.Native.Linux.Evdev;
 using OpenTabletDriver.Native.Linux.Evdev.Structs;
 using OpenTabletDriver.Plugin;
 using OpenTabletDriver.Plugin.Platform.Pointer;
+using OpenTabletDriver.Plugin.Tablet;
 
 namespace OpenTabletDriver.Desktop.Interop.Input.Absolute
 {
     public class EvdevVirtualTablet : IPenActionHandler, IAbsolutePointer, IPressureHandler, ITiltHandler, IRotationHandler, IEraserHandler, IHoverDistanceHandler, ISynchronousPointer, IDisposable
     {
-        private const int RESOLUTION = 1000; // subpixels per screen pixel
+        private const int ScreenScale = 1000; // subpixels per screen pixel
+        private const int DigitizerScale = 10; // subunits per digitizer count, for filters
+        private readonly int positionScale;
+        private readonly (float MaxX, float MaxY, float Width, float Height)? geometry;
 
         private bool isEraser;
 
@@ -26,33 +30,56 @@ namespace OpenTabletDriver.Desktop.Interop.Input.Absolute
             EventCode.BTN_TOOL_RUBBER,
         ];
 
-        public unsafe EvdevVirtualTablet()
+        public EvdevVirtualTablet()
+            : this("OpenTabletDriver Virtual Artist Tablet", ScreenScale, GetScreenAxes())
         {
-            Device = new EvdevDevice("OpenTabletDriver Virtual Artist Tablet");
+        }
+
+        public EvdevVirtualTablet(DigitizerSpecifications digitizer, string deviceName = "OpenTabletDriver Virtual Artist Tablet (Passthrough)")
+            : this(deviceName, DigitizerScale, CalculatePassthroughAxisInfo(digitizer))
+        {
+            geometry = (digitizer.MaxX, digitizer.MaxY, digitizer.Width, digitizer.Height);
+        }
+
+        internal bool Matches(DigitizerSpecifications digitizer) =>
+            Device.CanWrite && geometry == (digitizer.MaxX, digitizer.MaxY, digitizer.Width, digitizer.Height);
+
+        private static (input_absinfo X, input_absinfo Y) GetScreenAxes()
+        {
+            var screen = DesktopInterop.VirtualScreen ?? throw new InvalidOperationException("Could not get virtual screen");
+            return (new input_absinfo { maximum = (int)(screen.Width * ScreenScale), resolution = 100000 },
+                    new input_absinfo { maximum = (int)(screen.Height * ScreenScale), resolution = 100000 });
+        }
+
+        internal static (input_absinfo X, input_absinfo Y) CalculatePassthroughAxisInfo(DigitizerSpecifications digitizer)
+        {
+            static input_absinfo Axis(float counts, float millimeters)
+            {
+                ArgumentOutOfRangeException.ThrowIfNegativeOrZero(counts);
+                ArgumentOutOfRangeException.ThrowIfNegativeOrZero(millimeters);
+                int maximum = checked((int)Math.Round((double)counts * DigitizerScale));
+                return new input_absinfo
+                {
+                    maximum = maximum,
+                    resolution = Math.Max(1, checked((int)Math.Round(maximum / (double)millimeters)))
+                };
+            }
+
+            return (Axis(digitizer.MaxX, digitizer.Width), Axis(digitizer.MaxY, digitizer.Height));
+        }
+
+        private unsafe EvdevVirtualTablet(string deviceName, int scale, (input_absinfo X, input_absinfo Y) axes)
+        {
+            Device = new EvdevDevice(deviceName);
+            positionScale = scale;
 
             Device.EnableProperty(InputProperty.INPUT_PROP_DIRECT);
             Device.EnableProperty(InputProperty.INPUT_PROP_POINTER);
 
             Device.EnableType(EventType.EV_ABS);
 
-            var virtualScreen = DesktopInterop.VirtualScreen
-                                ?? throw new InvalidOperationException("Could not get virtual screen");
-
-            var xAbs = new input_absinfo
-            {
-                maximum = (int)(virtualScreen.Width * RESOLUTION),
-                resolution = 100000
-            };
-            input_absinfo* xPtr = &xAbs;
-            Device.EnableCustomCode(EventType.EV_ABS, EventCode.ABS_X, (IntPtr)xPtr);
-
-            var yAbs = new input_absinfo
-            {
-                maximum = (int)(virtualScreen.Height * RESOLUTION),
-                resolution = 100000
-            };
-            input_absinfo* yPtr = &yAbs;
-            Device.EnableCustomCode(EventType.EV_ABS, EventCode.ABS_Y, (IntPtr)yPtr);
+            Device.EnableCustomCode(EventType.EV_ABS, EventCode.ABS_X, (IntPtr)(&axes.X));
+            Device.EnableCustomCode(EventType.EV_ABS, EventCode.ABS_Y, (IntPtr)(&axes.Y));
 
             var pressure = new input_absinfo
             {
@@ -111,8 +138,8 @@ namespace OpenTabletDriver.Desktop.Interop.Input.Absolute
         public void SetPosition(Vector2 pos)
         {
             Device.Write(EventType.EV_KEY, currentTool, 1);
-            Device.Write(EventType.EV_ABS, EventCode.ABS_X, (int)(pos.X * RESOLUTION));
-            Device.Write(EventType.EV_ABS, EventCode.ABS_Y, (int)(pos.Y * RESOLUTION));
+            Device.Write(EventType.EV_ABS, EventCode.ABS_X, (int)(pos.X * positionScale));
+            Device.Write(EventType.EV_ABS, EventCode.ABS_Y, (int)(pos.Y * positionScale));
         }
 
         public void SetPressure(float percentage)

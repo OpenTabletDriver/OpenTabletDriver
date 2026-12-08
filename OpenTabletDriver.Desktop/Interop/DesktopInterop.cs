@@ -13,6 +13,7 @@ using OpenTabletDriver.Plugin;
 using OpenTabletDriver.Plugin.Platform.Display;
 using OpenTabletDriver.Plugin.Platform.Keyboard;
 using OpenTabletDriver.Plugin.Platform.Pointer;
+using OpenTabletDriver.Plugin.Tablet;
 using OpenTabletDriver.Plugin.Timers;
 
 namespace OpenTabletDriver.Desktop.Interop
@@ -103,6 +104,17 @@ namespace OpenTabletDriver.Desktop.Interop
             PluginPlatform.Linux => virtualTablet ??= new EvdevVirtualTablet(),
             _ => null
         };
+
+        // The previous device belongs to this physical tablet's pipeline, never another profile.
+        internal static EvdevVirtualTablet GetOrCreatePassthroughVirtualTablet(DigitizerSpecifications digitizer, EvdevVirtualTablet? previous)
+        {
+            if (previous?.Matches(digitizer) == true)
+                return previous;
+
+            var tablet = new EvdevVirtualTablet(digitizer);
+            previous?.Dispose();
+            return tablet;
+        }
 
         public static IVirtualKeyboard? VirtualKeyboard => CurrentPlatform switch
         {
