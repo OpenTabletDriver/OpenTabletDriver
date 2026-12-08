@@ -43,7 +43,16 @@ namespace OpenTabletDriver
         /// <summary>
         /// The active output mode at the end of the data pipeline for all data to be processed.
         /// </summary>
-        public IOutputMode? OutputMode { set; get; }
+        public IOutputMode? OutputMode
+        {
+            get;
+            set
+            {
+                // Wait for the current report before handing off or disposing its output device.
+                lock (_sync)
+                    field = value;
+            }
+        }
 
         public TabletReference TabletReference { get; }
 

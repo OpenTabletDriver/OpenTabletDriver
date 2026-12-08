@@ -5,12 +5,14 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Threading;
 using System.Threading.Tasks;
 using OpenTabletDriver.Desktop;
 using OpenTabletDriver.Desktop.Binding;
 using OpenTabletDriver.Desktop.Contracts;
 using OpenTabletDriver.Desktop.Diagnostics;
 using OpenTabletDriver.Desktop.Interop;
+using OpenTabletDriver.Desktop.Output;
 using OpenTabletDriver.Desktop.Profiles;
 using OpenTabletDriver.Desktop.Reflection;
 using OpenTabletDriver.Desktop.Reflection.Metadata;
@@ -89,6 +91,7 @@ namespace OpenTabletDriver.Daemon
         private readonly IUpdater? Updater = DesktopInterop.Updater;
         private readonly ISleepDetector? SleepDetector = new SleepDetector();
         private Settings? lastValidSettings;
+        private readonly Lock settingsLock = new();
 
         private UpdateInfo? _updateInfo;
         private LogFile _logFile;
@@ -171,67 +174,24 @@ namespace OpenTabletDriver.Daemon
 
         public Task SetSettings(Settings? settings)
         {
+            lock (settingsLock)
+                return ApplySettings(settings);
+        }
+
+        private Task ApplySettings(Settings? settings)
+        {
             foreach (var driverConflict in DriverInfo.GetDriverConflictStrings())
                 Log.WriteNotify("Detect", driverConflict, LogLevel.Warning);
 
             try
             {
-                foreach (var dev in Driver.InputDevices)
-                    dev.OutputMode?.Dispose();
-
                 Settings = settings ??= Settings.GetDefaults();
 
                 foreach (var dev in Driver.InputDevices)
                 {
-                    var tabletReference = dev.TabletReference;
-                    string group = dev.Properties.Name;
                     var profile = Settings.Profiles[dev];
-
                     profile.BindingSettings.MatchSpecifications(dev.Properties.Specifications);
-
-                    dev.OutputMode = profile.OutputMode.Construct<IOutputMode>(tabletReference);
-
-                    if (dev.OutputMode != null)
-                        Log.Write(group, $"Output mode: {profile.OutputMode.Name}");
-
-                    if (dev.OutputMode is AbsoluteOutputMode absoluteMode)
-                    {
-                        if (profile.AbsoluteModeSettings == null)
-                            throw new InvalidOperationException($"{nameof(AbsoluteModeSettings)} not found");
-
-                        SetAbsoluteModeSettings(dev, absoluteMode, profile.AbsoluteModeSettings);
-                        if (absoluteMode.Pointer is IPressureHandler)
-                            LogPressureState(group, profile);
-                        if (absoluteMode.Pointer is ITiltHandler)
-                            LogTiltState(group, profile);
-                        if (absoluteMode.Pointer is IRotationHandler)
-                            LogRotationState(group, profile);
-                    }
-
-                    if (dev.OutputMode is RelativeOutputMode relativeMode)
-                    {
-                        if (profile.RelativeModeSettings == null)
-                            throw new InvalidOperationException($"{nameof(RelativeModeSettings)} not found");
-
-                        SetRelativeModeSettings(dev, relativeMode, profile.RelativeModeSettings);
-                        if (relativeMode.Pointer is IPressureHandler)
-                            LogPressureState(group, profile);
-                        if (relativeMode.Pointer is ITiltHandler)
-                            LogTiltState(group, profile);
-                        if (relativeMode.Pointer is IRotationHandler)
-                            LogRotationState(group, profile);
-                    }
-
-                    if (dev.OutputMode is { } outputMode)
-                    {
-                        outputMode.Tablet = tabletReference;
-                        var bindingHandler = CreateBindingHandler(dev, outputMode, profile.BindingSettings);
-                        SetOutputModeElements(dev, outputMode, profile, bindingHandler);
-
-                        outputMode.DisablePressure = profile.BindingSettings.DisablePressure;
-                        outputMode.DisableTilt = profile.BindingSettings.DisableTilt;
-                        outputMode.DisableRotation = profile.BindingSettings.DisableRotation;
-                    }
+                    ApplyOutputMode(dev, profile);
                 }
 
                 if (Driver.InputDevices.Length > 0)
@@ -257,6 +217,70 @@ namespace OpenTabletDriver.Daemon
 
                 Resynchronize?.Invoke(this, EventArgs.Empty);
                 return Task.CompletedTask;
+            }
+        }
+
+        private static void ApplyOutputMode(InputDeviceTree dev, Profile profile)
+        {
+            var mode = profile.OutputMode.Construct<IOutputMode>(dev.TabletReference);
+            var previous = dev.OutputMode;
+            dev.OutputMode = null;
+            if (previous is LinuxPassthroughArtistMode oldArtist && mode is LinuxPassthroughArtistMode newArtist)
+                newArtist.TakeVirtualTabletFrom(oldArtist);
+            previous?.Dispose();
+
+            if (mode == null)
+                return;
+
+            try
+            {
+                string group = dev.Properties.Name;
+                Log.Write(group, $"Output mode: {profile.OutputMode.Name}");
+                switch (mode)
+                {
+                    case AbsoluteOutputMode absolute:
+                        SetAbsoluteModeSettings(dev, absolute, profile.AbsoluteModeSettings
+                            ?? throw new InvalidOperationException($"{nameof(AbsoluteModeSettings)} not found"));
+                        break;
+                    case RelativeOutputMode relative:
+                        SetRelativeModeSettings(dev, relative, profile.RelativeModeSettings
+                            ?? throw new InvalidOperationException($"{nameof(RelativeModeSettings)} not found"));
+                        break;
+                    case LinuxPassthroughArtistMode artist when profile.AbsoluteModeSettings is { } settings:
+                        artist.Input = settings.Tablet.Area;
+                        artist.AreaClipping = settings.EnableClipping;
+                        artist.AreaLimiting = settings.EnableAreaLimiting;
+                        LogTabletAreaSettings(group, settings);
+                        break;
+                }
+
+                mode.Tablet = dev.TabletReference;
+                object? pointer = mode switch
+                {
+                    AbsoluteOutputMode absolute => absolute.Pointer,
+                    RelativeOutputMode relative => relative.Pointer,
+                    LinuxPassthroughArtistMode artist => artist.Pointer,
+                    _ => null
+                };
+                if (pointer is IPressureHandler)
+                    LogPressureState(group, profile);
+                if (pointer is ITiltHandler)
+                    LogTiltState(group, profile);
+                if (pointer is IRotationHandler)
+                    LogRotationState(group, profile);
+
+                var services = CreatePointerServices(pointer);
+                var bindings = CreateBindingHandler(dev, services, profile.BindingSettings);
+                SetOutputModeElements(dev, mode, profile, bindings, services);
+                mode.DisablePressure = profile.BindingSettings.DisablePressure;
+                mode.DisableTilt = profile.BindingSettings.DisableTilt;
+                mode.DisableRotation = profile.BindingSettings.DisableRotation;
+                dev.OutputMode = mode;
+            }
+            catch
+            {
+                mode.Dispose();
+                throw;
             }
         }
 
@@ -386,7 +410,7 @@ namespace OpenTabletDriver.Daemon
             File.Move(src, dst);
         }
 
-        private static void SetOutputModeElements(InputDeviceTree dev, IOutputMode outputMode, Profile profile, BindingHandler bindingHandler)
+        private static void SetOutputModeElements(InputDeviceTree dev, IOutputMode outputMode, Profile profile, BindingHandler bindingHandler, IServiceManager services)
         {
             string group = dev.Properties.Name;
 
@@ -399,7 +423,9 @@ namespace OpenTabletDriver.Daemon
 
             var elements = (from store in profile.Filters
                             where store is { Enable: true }
-                            let filter = store!.Construct<IPositionedPipelineElement<IDeviceReport>>(outputMode.Tablet)
+                            let filter = outputMode is LinuxPassthroughArtistMode
+                                ? store.Construct<IPositionedPipelineElement<IDeviceReport>>(services, outputMode.Tablet)
+                                : store.Construct<IPositionedPipelineElement<IDeviceReport>>(outputMode.Tablet)
                             where filter != null
                             select filter!).ToArray();
 
@@ -422,13 +448,16 @@ namespace OpenTabletDriver.Daemon
             Log.Write(group, $"Display area: {absoluteMode.Output}");
 
             absoluteMode.Input = settings.Tablet.Area;
-            Log.Write(group, $"Tablet area: {absoluteMode.Input}");
-
             absoluteMode.AreaClipping = settings.EnableClipping;
-            Log.Write(group, $"Clipping: {(absoluteMode.AreaClipping ? "Enabled" : "Disabled")}");
-
             absoluteMode.AreaLimiting = settings.EnableAreaLimiting;
-            Log.Write(group, $"Ignoring reports outside area: {(absoluteMode.AreaLimiting ? "Enabled" : "Disabled")}");
+            LogTabletAreaSettings(group, settings);
+        }
+
+        private static void LogTabletAreaSettings(string group, AbsoluteModeSettings settings)
+        {
+            Log.Write(group, $"Tablet area: {settings.Tablet.Area}");
+            Log.Write(group, $"Clipping: {(settings.EnableClipping ? "Enabled" : "Disabled")}");
+            Log.Write(group, $"Ignoring reports outside area: {(settings.EnableAreaLimiting ? "Enabled" : "Disabled")}");
         }
 
         private static void SetRelativeModeSettings(InputDeviceTree dev, RelativeOutputMode relativeMode, RelativeModeSettings settings)
@@ -460,24 +489,9 @@ namespace OpenTabletDriver.Daemon
             }
         }
 
-        private static BindingHandler CreateBindingHandler(InputDeviceTree dev, IOutputMode outputMode, BindingSettings settings)
+        private static ServiceManager CreatePointerServices(object? pointer)
         {
-            string group = dev.Properties.Name;
-            var tabletReference = outputMode.Tablet;
-
-            Debug.Assert(tabletReference != null,
-                "tabletReference was null. This was expected to be checked by the sender");
-
-            var bindingHandler = new BindingHandler(tabletReference);
-
             var bindingServiceProvider = new ServiceManager();
-            object? pointer = outputMode switch
-            {
-                AbsoluteOutputMode absoluteOutputMode => absoluteOutputMode.Pointer,
-                RelativeOutputMode relativeOutputMode => relativeOutputMode.Pointer,
-                _ => null
-            };
-
             if (pointer is IMouseButtonHandler mouseButtonHandler)
                 bindingServiceProvider.AddService(() => mouseButtonHandler);
 
@@ -486,6 +500,21 @@ namespace OpenTabletDriver.Daemon
 
             if (pointer is IPenActionHandler penActionHandler)
                 bindingServiceProvider.AddService(() => penActionHandler);
+
+            if (pointer is IPressureHandler pressureHandler)
+                bindingServiceProvider.AddService(() => pressureHandler);
+
+            if (pointer is IAbsolutePointer absolutePointer)
+                bindingServiceProvider.AddService(() => absolutePointer);
+
+            return bindingServiceProvider;
+        }
+
+        private static BindingHandler CreateBindingHandler(InputDeviceTree dev, IServiceManager bindingServiceProvider, BindingSettings settings)
+        {
+            string group = dev.Properties.Name;
+            var tabletReference = dev.TabletReference;
+            var bindingHandler = new BindingHandler(tabletReference);
 
             var tip = bindingHandler.Tip = new BindingState
             {

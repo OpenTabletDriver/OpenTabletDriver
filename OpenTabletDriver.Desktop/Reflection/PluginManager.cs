@@ -38,7 +38,10 @@ namespace OpenTabletDriver.Desktop.Reflection
         [MemberNotNull(nameof(pluginTypes))]
         private void ResetPluginTypes() => pluginTypes = [.. _internalTypes];
 
-        public virtual T? ConstructObject<T>(string name, object[]? args = null) where T : class
+        public virtual T? ConstructObject<T>(string name, object[]? args = null) where T : class =>
+            ConstructObject<T>(name, args, null);
+
+        internal T? ConstructObject<T>(string name, object[]? args, IServiceProvider? overrides) where T : class
         {
             args ??= [];
             if (!string.IsNullOrWhiteSpace(name))
@@ -58,7 +61,7 @@ namespace OpenTabletDriver.Desktop.Reflection
                             T obj = (T)constructor.Invoke(args);
 
                             if (obj != null)
-                                Inject(this, obj, type);
+                                Inject(this, obj, type, overrides);
                             return obj;
                         }
                         else
@@ -124,7 +127,10 @@ namespace OpenTabletDriver.Desktop.Reflection
                 Inject(serviceProvider, obj, obj.GetType());
         }
 
-        public static void Inject(IServiceProvider serviceProvider, object? obj, Type type)
+        public static void Inject(IServiceProvider serviceProvider, object? obj, Type type) =>
+            Inject(serviceProvider, obj, type, null);
+
+        private static void Inject(IServiceProvider serviceProvider, object? obj, Type type, IServiceProvider? overrides)
         {
             if (obj == null)
                 return;
@@ -135,7 +141,7 @@ namespace OpenTabletDriver.Desktop.Reflection
 
             foreach (var property in resolvedProperties)
             {
-                var service = serviceProvider.GetService(property.PropertyType);
+                var service = overrides?.GetService(property.PropertyType) ?? serviceProvider.GetService(property.PropertyType);
                 if (service != null)
                     property.SetValue(obj, service);
             }
@@ -146,7 +152,7 @@ namespace OpenTabletDriver.Desktop.Reflection
 
             foreach (var field in resolvedFields)
             {
-                var service = serviceProvider.GetService(field.FieldType);
+                var service = overrides?.GetService(field.FieldType) ?? serviceProvider.GetService(field.FieldType);
                 if (service != null)
                     field.SetValue(obj, service);
             }

@@ -55,7 +55,13 @@ namespace OpenTabletDriver.Desktop.Reflection
         /// </summary>
         public bool Enable { set; get; }
 
-        public T? Construct<T>(TabletReference? tabletReference = null, bool trigger = true) where T : class
+        public T? Construct<T>(TabletReference? tabletReference = null, bool trigger = true) where T : class =>
+            Construct<T>(null, tabletReference, trigger);
+
+        public T? Construct<T>(IServiceManager provider, TabletReference? tabletReference = null) where T : class =>
+            Construct<T>(provider, tabletReference, true);
+
+        private T? Construct<T>(IServiceManager? provider, TabletReference? tabletReference, bool trigger) where T : class
         {
             if (Path == null)
             {
@@ -63,18 +69,11 @@ namespace OpenTabletDriver.Desktop.Reflection
                 return null;
             }
 
-            var obj = AppInfo.PluginManager.ConstructObject<T>(Path);
+            var obj = provider == null ? AppInfo.PluginManager.ConstructObject<T>(Path)
+                : AppInfo.PluginManager.ConstructObject<T>(Path, null, provider);
             ApplySettings(obj);
             if (trigger)
                 TriggerEventMethods(obj, tabletReference);
-            return obj;
-        }
-
-        public T? Construct<T>(IServiceManager provider, TabletReference? tabletReference = null) where T : class
-        {
-            var obj = Construct<T>(tabletReference, false);
-            PluginManager.Inject(provider, obj);
-            TriggerEventMethods(obj, tabletReference);
             return obj;
         }
 
