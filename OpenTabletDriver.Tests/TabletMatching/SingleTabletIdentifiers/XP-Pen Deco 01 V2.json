@@ -1,0 +1,161 @@
+[
+  {
+    "DetectionName": "XP-Pen Deco 01 V2",
+    "DeviceIdentifiers": [
+      {
+        "DevicePath": "\\\\?\\hid#vid_28bd&pid_0905&mi_01#8&300f81d4&0&0000#{4d1e55b2-f16f-11cf-88cb-001111000030}",
+        "Manufacturer": "UGTABLET",
+        "ProductName": "10 inch PenTablet",
+        "SerialNumber": "000000",
+        "FriendlyName": "10 inch PenTablet",
+        "VendorID": 10429,
+        "ProductID": 2309,
+        "InputReportLength": 10,
+        "OutputReportLength": 0,
+        "FeatureReportLength": 0,
+        "CanOpen": false,
+        "DeviceAttributes": {
+          "USB_INTERFACE_NUMBER": "1",
+          "HID_REPORTS": "07:000D:0002"
+        }
+      },
+      {
+        "DevicePath": "\\\\?\\hid#vid_28bd&pid_0905&mi_02#8&c384412&0&0000#{4d1e55b2-f16f-11cf-88cb-001111000030}",
+        "Manufacturer": "UGTABLET",
+        "ProductName": "10 inch PenTablet",
+        "SerialNumber": "000000",
+        "FriendlyName": "10 inch PenTablet",
+        "VendorID": 10429,
+        "ProductID": 2309,
+        "InputReportLength": 12,
+        "OutputReportLength": 10,
+        "FeatureReportLength": 0,
+        "CanOpen": true,
+        "DeviceAttributes": {
+          "USB_INTERFACE_NUMBER": "2",
+          "HID_REPORTS": "02:FF0A:0001"
+        }
+      },
+      {
+        "DevicePath": "\\\\?\\hid#vid_28bd&pid_0905&mi_00&col02#8&34e3ac5c&0&0001#{4d1e55b2-f16f-11cf-88cb-001111000030}\\kbd",
+        "Manufacturer": "UGTABLET",
+        "ProductName": "10 inch PenTablet",
+        "SerialNumber": "000000",
+        "FriendlyName": "10 inch PenTablet",
+        "VendorID": 10429,
+        "ProductID": 2309,
+        "InputReportLength": 8,
+        "OutputReportLength": 0,
+        "FeatureReportLength": 0,
+        "CanOpen": false,
+        "DeviceAttributes": {
+          "USB_INTERFACE_NUMBER": "0",
+          "HID_REPORTS": "06:0001:0006"
+        }
+      },
+      {
+        "DevicePath": "\\\\?\\hid#vid_28bd&pid_0905&mi_00&col01#8&34e3ac5c&0&0000#{4d1e55b2-f16f-11cf-88cb-001111000030}",
+        "Manufacturer": "UGTABLET",
+        "ProductName": "10 inch PenTablet",
+        "SerialNumber": "000000",
+        "FriendlyName": "10 inch PenTablet",
+        "VendorID": 10429,
+        "ProductID": 2309,
+        "InputReportLength": 8,
+        "OutputReportLength": 0,
+        "FeatureReportLength": 0,
+        "CanOpen": false,
+        "DeviceAttributes": {
+          "USB_INTERFACE_NUMBER": "0",
+          "HID_REPORTS": "09:0001:0002"
+        }
+      }
+    ],
+    "DeviceStrings": {
+      "1": "UGTABLET",
+      "2": "10 inch PenTablet",
+      "3": "000000",
+      "4": "UG902_BPG1002",
+      "5": "20-09-08_realse001",
+      "20": "Default mode",
+      "21": "X_Energy mode",
+      "22": "Y_Energy mode",
+      "23": "P_Energy mode",
+      "24": "Ferq mode",
+      "25": "Jitter_Energy mode",
+      "26": "Jitter mode",
+      "27": "Smooth mode",
+      "28": "X_Tilt mode",
+      "29": "Y_Tilt mode",
+      "98": "               ",
+      "101": "最",
+      "102": "UGEE Technology Corp.",
+      "109": "d",
+      "121": "†††††††",
+      "123": "HK On",
+      "124": "HK Off",
+      "131": "ЁЀ",
+      "168": "20180104"
+    }
+  },
+  {
+    "DetectionName": "XP-Pen Deco 01 V2",
+    "DeviceIdentifiers": [
+      {
+        "DevicePath": "/sys/devices/pci0000:00/0000:00:02.1/0000:04:00.0/0000:05:0c.0/0000:0f:00.0/usb1/1-2/1-2:1.0/0003:28BD:0905.0001/hidraw/hidraw0",
+        "Manufacturer": "UGTABLET",
+        "ProductName": "10 inch PenTablet",
+        "SerialNumber": "000000",
+        "FriendlyName": "10 inch PenTablet",
+        "VendorID": 10429,
+        "ProductID": 2309,
+        "InputReportLength": 8,
+        "OutputReportLength": 0,
+        "FeatureReportLength": 0,
+        "CanOpen": true,
+        "DeviceAttributes": {
+          "USB_INTERFACE_NUMBER": "0",
+          "HID_REPORTS": "09:0001:0002, 06:0001:0006"
+        }
+      },
+      {
+        "DevicePath": "/sys/devices/pci0000:00/0000:00:02.1/0000:04:00.0/0000:05:0c.0/0000:0f:00.0/usb1/1-2/1-2:1.1/0003:28BD:0905.0002/hidraw/hidraw1",
+        "Manufacturer": "UGTABLET",
+        "ProductName": "10 inch PenTablet",
+        "SerialNumber": "000000",
+        "FriendlyName": "10 inch PenTablet",
+        "VendorID": 10429,
+        "ProductID": 2309,
+        "InputReportLength": 10,
+        "OutputReportLength": 0,
+        "FeatureReportLength": 0,
+        "CanOpen": true,
+        "DeviceAttributes": {
+          "USB_INTERFACE_NUMBER": "1",
+          "HID_REPORTS": "07:000D:0002"
+        }
+      },
+      {
+        "DevicePath": "/sys/devices/pci0000:00/0000:00:02.1/0000:04:00.0/0000:05:0c.0/0000:0f:00.0/usb1/1-2/1-2:1.2/0003:28BD:0905.0003/hidraw/hidraw2",
+        "Manufacturer": "UGTABLET",
+        "ProductName": "10 inch PenTablet",
+        "SerialNumber": "000000",
+        "FriendlyName": "10 inch PenTablet",
+        "VendorID": 10429,
+        "ProductID": 2309,
+        "InputReportLength": 12,
+        "OutputReportLength": 10,
+        "FeatureReportLength": 0,
+        "CanOpen": true,
+        "DeviceAttributes": {
+          "USB_INTERFACE_NUMBER": "2",
+          "HID_REPORTS": "02:FF0A:0001"
+        }
+      }
+    ],
+    "DeviceStrings": {
+      "4": "UG902_BPG1002",
+      "5": "20-08-06_realse001"
+    }
+  }
+]
