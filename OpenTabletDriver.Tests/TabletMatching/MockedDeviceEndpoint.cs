@@ -4,7 +4,7 @@ using OpenTabletDriver.Plugin.Devices;
 
 namespace OpenTabletDriver.Tests.TabletMatching
 {
-    public class MockedDeviceEndpoint(SerializedDeviceEndpoint serializedDeviceEndpoint, IReadOnlyDictionary<byte, string> deviceStrings) : IDeviceEndpoint
+    public class MockedDeviceEndpoint(SerializedDeviceEndpoint serializedDeviceEndpoint, IReadOnlyDictionary<int, string> deviceStrings) : IDeviceEndpoint
     {
         public int ProductID { get; } = serializedDeviceEndpoint.ProductID;
         public int VendorID { get; } = serializedDeviceEndpoint.VendorID;
@@ -21,7 +21,7 @@ namespace OpenTabletDriver.Tests.TabletMatching
         public IDictionary<string, string> DeviceAttributes { get; } =
             serializedDeviceEndpoint.DeviceAttributes;
 
-        public IReadOnlyDictionary<byte, string> DeviceStrings { get; } = deviceStrings;
+        public IReadOnlyDictionary<int, string> DeviceStrings { get; } = deviceStrings;
 
         public IDeviceEndpointStream Open()
         {

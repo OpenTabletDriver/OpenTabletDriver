@@ -27,7 +27,7 @@ namespace OpenTabletDriver.Tests.TabletMatching
     public record struct SingleTabletIdentifier(
         string DetectionName,
         IReadOnlyCollection<SerializedDeviceEndpoint> DeviceIdentifiers,
-        IReadOnlyDictionary<byte, string> DeviceStrings
+        IReadOnlyDictionary<int, string> DeviceStrings
     );
 
     [JsonSourceGenerationOptions(PreferredObjectCreationHandling = JsonObjectCreationHandling.Populate)]
