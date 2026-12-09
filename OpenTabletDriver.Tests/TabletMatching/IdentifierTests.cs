@@ -23,7 +23,8 @@ namespace OpenTabletDriver.Tests.TabletMatching
         [MemberData(nameof(TabletMatching.SingleTabletIdentifiers), MemberType = typeof(TabletMatching))]
         public void SingleTabletIdentifiers_Only_Single_Config_Match(List<SingleTabletIdentifier> tabletIdentifiers)
         {
-            foreach (var tabletIdentifier in tabletIdentifiers) {
+            foreach (var tabletIdentifier in tabletIdentifiers)
+            {
                 var foundNames = new List<string>();
 
                 var endpoints =
