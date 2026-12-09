@@ -190,7 +190,7 @@ namespace OpenTabletDriver
             TabletConfiguration config,
             IReadOnlyCollection<DeviceIdentifier> identifiers,
             IEnumerable<IDeviceEndpoint> deviceEndpoints,
-            Dictionary<IDeviceEndpoint, Dictionary<byte, string?>>? deviceStringCache,
+            Dictionary<IDeviceEndpoint, Dictionary<byte, string?>> deviceStringCache,
             [CallerArgumentExpression("identifiers")] string? identifierName = null)
         {
             var deviceEndpointsArray = deviceEndpoints as IDeviceEndpoint[] ?? [.. deviceEndpoints];
@@ -215,7 +215,7 @@ namespace OpenTabletDriver
 
         private static IDeviceEndpoint[] GetMatchingDevices(TabletConfiguration configuration,
             DeviceIdentifier identifier, IEnumerable<IDeviceEndpoint> deviceEndpoints,
-            Dictionary<IDeviceEndpoint, Dictionary<byte, string?>>? deviceStringCache)
+            Dictionary<IDeviceEndpoint, Dictionary<byte, string?>> deviceStringCache)
         {
             return [.. from device in deviceEndpoints
                    where identifier.VendorID == device.VendorID
@@ -229,7 +229,7 @@ namespace OpenTabletDriver
                    select device];
         }
 
-        private static bool DeviceMatchesStrings(IDeviceEndpoint device, Dictionary<byte, string>? deviceStrings, Dictionary<IDeviceEndpoint, Dictionary<byte, string?>>? stringCache)
+        private static bool DeviceMatchesStrings(IDeviceEndpoint device, Dictionary<byte, string>? deviceStrings, Dictionary<IDeviceEndpoint, Dictionary<byte, string?>> stringCache)
         {
             if (deviceStrings == null || deviceStrings.Count == 0)
                 return true;
@@ -240,9 +240,7 @@ namespace OpenTabletDriver
                 try
                 {
                     string? deviceString = null;
-                    if (stringCache != null
-                        && stringCache.TryGetValue(device, out var deviceCachedStrings)
-                        && deviceCachedStrings.TryGetValue(matchQuery.Key, out var cacheDeviceString))
+                    if (stringCache.TryGetValue(device, out var deviceCachedStrings) && deviceCachedStrings.TryGetValue(matchQuery.Key, out var cacheDeviceString))
                     {
                         if (cacheDeviceString == null)
                         {
@@ -254,7 +252,7 @@ namespace OpenTabletDriver
 
                     deviceString ??= device.GetDeviceString(matchQuery.Key);
 
-                    if (stringCache != null && !stringCache.TryAdd(device, new Dictionary<byte, string?> { { matchQuery.Key, deviceString } }))
+                    if (!stringCache.TryAdd(device, new Dictionary<byte, string?> { { matchQuery.Key, deviceString } }))
                         stringCache[device].TryAdd(matchQuery.Key, deviceString);
 
                     // nullcheck after cache update to ensure nulls are cached

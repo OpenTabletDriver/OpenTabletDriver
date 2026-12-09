@@ -33,7 +33,7 @@ namespace OpenTabletDriver.Tests.TabletMatching
             {
                 // aux untested, unsure if that's a problem
                 var identifiers =
-                    Driver.MatchDevice(tabletConfig, tabletConfig.DigitizerIdentifiers, endpoints, null);
+                    Driver.MatchDevice(tabletConfig, tabletConfig.DigitizerIdentifiers, endpoints, []);
 
                 if (identifiers.Any())
                     foundNames.Add(tabletConfig.Name);
