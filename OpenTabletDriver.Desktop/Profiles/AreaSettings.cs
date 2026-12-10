@@ -1,5 +1,5 @@
 using System.Numerics;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 using OpenTabletDriver.Plugin;
 using OpenTabletDriver.Plugin.Platform.Display;
 using OpenTabletDriver.Plugin.Tablet;
@@ -10,35 +10,30 @@ namespace OpenTabletDriver.Desktop.Profiles
     {
         private float width, height, x, y, rotation;
 
-        [JsonProperty(nameof(Width))]
         public float Width
         {
             set => this.RaiseAndSetIfChanged(ref this.width, value);
             get => this.width;
         }
 
-        [JsonProperty(nameof(Height))]
         public float Height
         {
             set => this.RaiseAndSetIfChanged(ref this.height, value);
             get => this.height;
         }
 
-        [JsonProperty(nameof(X))]
         public float X
         {
             set => this.RaiseAndSetIfChanged(ref this.x, value);
             get => this.x;
         }
 
-        [JsonProperty(nameof(Y))]
         public float Y
         {
             set => this.RaiseAndSetIfChanged(ref this.y, value);
             get => this.y;
         }
 
-        [JsonProperty(nameof(Rotation))]
         public float Rotation
         {
             set => this.RaiseAndSetIfChanged(ref this.rotation, value);

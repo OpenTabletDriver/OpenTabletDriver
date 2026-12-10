@@ -28,8 +28,8 @@ namespace OpenTabletDriver.Tests
 
         private static TabletSpecifications DefaultTablet => new()
         {
-            Digitizer = new DigitizerSpecifications { Height = 160, Width = 100, MaxX = 16000, MaxY = 10000 },
-            Pen = new PenSpecifications { ButtonCount = 2 },
+            Digitizer = new DigitizerSpecifications { HeightAsDecimal = 160, WidthAsDecimal = 100, MaxX = 16000, MaxY = 10000 },
+            Pen = new PenSpecifications { MaxPressure = 8191, ButtonCount = 2 },
             MouseButtons = new ButtonSpecifications { ButtonCount = 2 },
             AuxiliaryButtons = new ButtonSpecifications { ButtonCount = 8 },
             Wheels = [.. getWheels(24, 2, 2)],
@@ -39,8 +39,8 @@ namespace OpenTabletDriver.Tests
 
         private static TabletSpecifications TabletWithExtraButtons => new()
         {
-            Digitizer = new DigitizerSpecifications { Height = 160, Width = 100, MaxX = 16000, MaxY = 10000 },
-            Pen = new PenSpecifications { ButtonCount = 4 },
+            Digitizer = new DigitizerSpecifications { HeightAsDecimal = 160, WidthAsDecimal = 100, MaxX = 16000, MaxY = 10000 },
+            Pen = new PenSpecifications { MaxPressure = 8191, ButtonCount = 4 },
             MouseButtons = new ButtonSpecifications { ButtonCount = 4 },
             AuxiliaryButtons = new ButtonSpecifications { ButtonCount = 16 },
             Wheels = [.. getWheels(24, 6, 8)],
@@ -48,8 +48,8 @@ namespace OpenTabletDriver.Tests
 
         private static TabletSpecifications TabletWithFewerButtons => new()
         {
-            Digitizer = new DigitizerSpecifications { Height = 160, Width = 100, MaxX = 16000, MaxY = 10000 },
-            Pen = new PenSpecifications { ButtonCount = 1 },
+            Digitizer = new DigitizerSpecifications { HeightAsDecimal = 160, WidthAsDecimal = 100, MaxX = 16000, MaxY = 10000 },
+            Pen = new PenSpecifications { MaxPressure = 8191, ButtonCount = 1 },
             MouseButtons = new ButtonSpecifications { ButtonCount = 1 },
             AuxiliaryButtons = new ButtonSpecifications { ButtonCount = 7 },
             Wheels = [.. getWheels(24, 1)],
@@ -57,8 +57,8 @@ namespace OpenTabletDriver.Tests
 
         private static TabletSpecifications TabletWithNullSpecsForButtons => new()
         {
-            Digitizer = new DigitizerSpecifications { Height = 160, Width = 100, MaxX = 16000, MaxY = 10000 },
-            Pen = new PenSpecifications(),
+            Digitizer = new DigitizerSpecifications { HeightAsDecimal = 160, WidthAsDecimal = 100, MaxX = 16000, MaxY = 10000 },
+            Pen = new PenSpecifications() { MaxPressure = 8191, ButtonCount = 0 },
         };
 
         [Fact]

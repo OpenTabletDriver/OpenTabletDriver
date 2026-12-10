@@ -2,9 +2,9 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
-using Newtonsoft.Json;
 using OpenTabletDriver.Desktop.Compression;
 
 namespace OpenTabletDriver.Desktop.Reflection.Metadata
@@ -15,14 +15,12 @@ namespace OpenTabletDriver.Desktop.Reflection.Metadata
         /// The name of the plugin.
         /// </summary>
         [JsonRequired]
-        [JsonProperty(nameof(Name))]
         public required string Name { set; get; }
 
         /// <summary>
         /// The owner of the plugin's source code repository.
         /// </summary>
         [JsonRequired]
-        [JsonProperty(nameof(Owner))]
         public string? Owner { set; get; }
 
         /// <summary>
@@ -36,7 +34,6 @@ namespace OpenTabletDriver.Desktop.Reflection.Metadata
         /// GUI currently expects this property to be filled with something useful in some manner
         /// </summary>
         [JsonRequired]
-        [JsonProperty(nameof(Description))]
         public string? Description { set; get; }
 
         /// <summary>
@@ -44,14 +41,11 @@ namespace OpenTabletDriver.Desktop.Reflection.Metadata
         /// Newer supported versions will be preferred by default.
         /// </summary>
         [JsonRequired]
-        [JsonProperty(nameof(PluginVersion))]
         public Version? PluginVersion { set; get; }
 
         /// <summary>
         /// The plugin's minimum supported OpenTabletDriver version,
         /// </summary>
-        [JsonRequired]
-        [JsonProperty(nameof(SupportedDriverVersion))]
         public required Version SupportedDriverVersion { set; get; }
 
         /// <summary>
@@ -59,39 +53,33 @@ namespace OpenTabletDriver.Desktop.Reflection.Metadata
         /// <para/>
         /// You probably want to leave this <c>null</c> unless a minor version bump from upstream breaks your plugin
         /// </summary>
-        [JsonProperty(nameof(MaxSupportedDriverVersion))]
         public Version? MaxSupportedDriverVersion { set; get; }
 
         /// <summary>
         /// The plugin's source code repository URL.
         /// </summary>
-        [JsonProperty(nameof(RepositoryUrl))]
         public string? RepositoryUrl { set; get; }
 
         /// <summary>
         /// The plugin's binary download URL.
         /// </summary>
-        [JsonProperty(nameof(DownloadUrl))]
         public string? DownloadUrl { set; get; }
 
         /// <summary>
         /// The compression format used in the binary download from <see cref="DownloadUrl"/>.
         /// </summary>
         /// <remarks>Should be <c>null</c> if there is no DownloadURL</remarks>
-        [JsonProperty(nameof(CompressionFormat))]
         public string? CompressionFormat { set; get; }
 
         /// <summary>
         /// The SHA256 hash of the file at <see cref="DownloadUrl"/>, used for verifying file integrity.
         /// </summary>
         /// <remarks>Should be <c>null</c> if there is no DownloadURL</remarks>
-        [JsonProperty(nameof(SHA256))]
         public string? SHA256 { set; get; }
 
         /// <summary>
         /// The plugin's wiki URL.
         /// </summary>
-        [JsonProperty(nameof(WikiUrl))]
         public string? WikiUrl { set; get; }
 
         /// <summary>
@@ -102,7 +90,6 @@ namespace OpenTabletDriver.Desktop.Reflection.Metadata
         /// <summary>
         /// The SPDX license identifier expression.
         /// </summary>
-        [JsonProperty(nameof(LicenseIdentifier))]
         public string? LicenseIdentifier { set; get; }
 
         public static string GetSHA256(Stream stream)

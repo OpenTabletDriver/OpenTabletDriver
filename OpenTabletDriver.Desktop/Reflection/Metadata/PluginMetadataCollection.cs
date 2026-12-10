@@ -5,17 +5,16 @@ using System.Linq;
 using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 using ICSharpCode.SharpZipLib.GZip;
 using ICSharpCode.SharpZipLib.Tar;
-using Newtonsoft.Json;
 using OpenTabletDriver.Plugin;
 
 namespace OpenTabletDriver.Desktop.Reflection.Metadata
 {
     public class PluginMetadataCollection : Collection<PluginMetadata>
     {
-        [JsonConstructor]
         protected PluginMetadataCollection()
         {
         }
@@ -57,6 +56,7 @@ namespace OpenTabletDriver.Desktop.Reflection.Metadata
 
         public static PluginMetadataCollection FromStream(Stream stream)
         {
+            // TODO: we can probably skip usage of MemoryStream here for performance
             var memStream = new MemoryStream();
             stream.CopyTo(memStream);
 
@@ -71,10 +71,7 @@ namespace OpenTabletDriver.Desktop.Reflection.Metadata
                     Directory.Delete(cacheDir, true);
                 archive.ExtractContents(cacheDir);
 
-                var collection = EnumeratePluginMetadata(cacheDir);
-                var metadataCollection = new PluginMetadataCollection(collection);
-
-                return metadataCollection;
+                return [.. EnumeratePluginMetadata(cacheDir)];
             }
         }
 
@@ -98,13 +95,11 @@ namespace OpenTabletDriver.Desktop.Reflection.Metadata
         {
             foreach (var file in Directory.EnumerateFiles(directoryPath, "*.json", SearchOption.AllDirectories))
             {
-                using var fs = File.OpenRead(file);
-
-                var metadata = Serialization.Deserialize<PluginMetadata>(fs);
+                var metadata = JsonSerializer.Deserialize(File.ReadAllBytes(file), DesktopJsonSerializerContext.Default.PluginMetadata);
 
                 if (metadata == null)
                 {
-                    Log.Write(nameof(PluginMetadataCollection), $"Invalid {nameof(PluginMetadata)} file: '{fs.Name}'");
+                    Log.Write(nameof(PluginMetadataCollection), $"Invalid {nameof(PluginMetadata)} file: '{file}'");
                     continue;
                 }
 

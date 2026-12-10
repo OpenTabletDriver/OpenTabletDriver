@@ -4,6 +4,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
+using System.Text.Json;
 using System.Threading.Tasks;
 using OpenTabletDriver.Desktop.Interop;
 using OpenTabletDriver.Desktop.Reflection.Metadata;
@@ -219,7 +220,7 @@ namespace OpenTabletDriver.Desktop.Reflection
                 result = InstallPlugin(targetDir, sourceDir);
 
             await using (var fs = File.Create(metadataPath))
-                Serialization.Serialize(fs, metadata);
+                await JsonSerializer.SerializeAsync(fs, metadata, DesktopJsonSerializerContext.Default.PluginMetadata);
 
             if (!TemporaryDirectory.GetFileSystemInfos().Any())
                 Directory.Delete(TemporaryDirectory.FullName, true);

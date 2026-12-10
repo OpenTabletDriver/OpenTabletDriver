@@ -3,7 +3,6 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using Newtonsoft.Json;
 using OpenTabletDriver.Desktop;
 using OpenTabletDriver.Desktop.Interop;
 using OpenTabletDriver.Desktop.Reflection;
@@ -512,12 +511,6 @@ namespace OpenTabletDriver.Console
 
         #region Scripting
 
-        private static async Task GetAllSettingsJson()
-        {
-            var settings = await GetSettings();
-            await Out.WriteLineAsync(JsonConvert.SerializeObject(settings, Formatting.Indented));
-        }
-
         private static async Task EditSettings()
         {
             string? editor = Environment.GetEnvironmentVariable("EDITOR");
@@ -537,8 +530,8 @@ namespace OpenTabletDriver.Console
                 if (!Directory.Exists(tempDir))
                     Directory.CreateDirectory(tempDir);
 
-                await using (var fs = File.Create(path))
-                    Serialization.Serialize(fs, settings);
+                var fi = new FileInfo(path);
+                settings.Serialize(fi);
 
                 var oldHash = GetSHA256(path);
 
@@ -547,9 +540,8 @@ namespace OpenTabletDriver.Console
 
                 var newHash = GetSHA256(path);
 
-                await using (var fs = File.OpenRead(path))
-                    settings = Serialization.Deserialize<Settings>(fs)
-                        ?? throw new InvalidOperationException($"Unable to deserialize settings: {path}");
+                if (!Settings.TryDeserialize(fi, out settings))
+                    throw new InvalidOperationException($"Unable to deserialize settings: {path}");
 
                 if (oldHash.Equals(newHash))
                 {
