@@ -1,3 +1,6 @@
+using System;
+using System.Diagnostics;
+
 namespace OpenTabletDriver.SystemDrivers.InfoProviders
 {
     internal class WacomDriverInfoProvider : ProcessModuleQueryableDriverInfoProvider
@@ -15,9 +18,9 @@ namespace OpenTabletDriver.SystemDrivers.InfoProviders
             "Wacom",
         ];
 
-        protected override DriverInfo? GetWinDriverInfo()
+        protected override DriverInfo? GetWinDriverInfo(Process[] systemProcesses)
         {
-            var info = base.GetWinDriverInfo();
+            var info = base.GetWinDriverInfo(systemProcesses);
             if (info != null)
             {
                 // wacom drivers doesn't block access/detection.
@@ -32,9 +35,9 @@ namespace OpenTabletDriver.SystemDrivers.InfoProviders
             return info;
         }
 
-        protected override DriverInfo? GetLinuxDriverInfo()
+        protected override DriverInfo? GetLinuxDriverInfo(Lazy<Process[]> systemProcesses)
         {
-            var info = base.GetLinuxDriverInfo();
+            var info = base.GetLinuxDriverInfo(systemProcesses);
             if (info != null)
             {
                 // wacom drivers doesn't block access/detection

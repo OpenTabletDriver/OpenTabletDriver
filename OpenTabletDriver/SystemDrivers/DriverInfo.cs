@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -47,11 +48,12 @@ namespace OpenTabletDriver.SystemDrivers
                 new TabletDriverInfoProvider()
             };
 
-            SystemProcesses = Process.GetProcesses();
             ProcessModuleQueryableDriverInfoProvider.Refresh();
 
+            var systemProcesses = new Lazy<Process[]>(Process.GetProcesses);
+
             // Remove "UC Logic" duplicates
-            return providers.Select(provider => provider.GetDriverInfo())
+            return providers.Select(provider => provider.GetDriverInfo(systemProcesses))
                 .Where(i => i != null)
                 .GroupBy(i => i!.Name)
                 .Select(g => g.First()).Cast<DriverInfo>();
@@ -112,7 +114,5 @@ namespace OpenTabletDriver.SystemDrivers
                 yield return details;
             }
         }
-
-        internal static Process[] SystemProcesses { get; private set; } = [];
     }
 }
