@@ -9,7 +9,8 @@ namespace OpenTabletDriver.Desktop.RPC
         /// <summary>
         /// The default NerdbankMessagePackFormatter with System.Text.Json DOM/JSON type support.
         /// </summary>
-        public static readonly MessagePackSerializer UserDataSerializer = NerdbankMessagePackFormatter.DefaultSerializer.WithSystemTextJsonConverters();
+        // TODO: Make DateTime usage UTC-only, and resolve timestamps locally, to avoid having to add WithHiFiDateTime
+        public static readonly MessagePackSerializer UserDataSerializer = NerdbankMessagePackFormatter.DefaultSerializer.WithSystemTextJsonConverters().WithHiFiDateTime();
 
         /// <summary>
         /// Generate a new default formatter used for RPC communications.
