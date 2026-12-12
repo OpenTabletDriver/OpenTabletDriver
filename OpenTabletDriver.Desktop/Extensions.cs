@@ -74,17 +74,40 @@ namespace OpenTabletDriver.Desktop
         private static ReadOnlyCollection<Type>? libTypes;
 
         /// <summary>
-        /// Get all abstract types and interface types implemented by IDriver
+        /// Get all abstract types and interface types implemented in <c>OpenTabletDriver.Plugin</c>
         /// </summary>
-        /// <returns>An array of abstract and interface types implemented by IDriver</returns>
+        /// <returns>An array of abstract and interface types implemented by the assembly of <see cref="IDriver"/></returns>
         public static ReadOnlyCollection<Type> GetLibTypes()
         {
             return libTypes ??=
                 new ReadOnlyCollection<Type>([
                     .. from type in typeof(IDriver).Assembly.GetExportedTypes()
-                       where type.IsAbstract || type.IsInterface
+                       where !type.IsSealed && (type.IsAbstract || type.IsInterface)
                        select type
                 ]);
+        }
+
+        public static bool IsSupportedBy(this Version subjectVersion, Version appVersion, Version? maxSupported = null)
+        {
+            // Always return false when major and minor is not equal (x.y.0.0).
+            if (subjectVersion.Major != appVersion.Major)
+                return false;
+            if (subjectVersion.Minor != appVersion.Minor)
+                return false;
+
+            // Always return false when driver's version is older than plugin's declared support version (0.0.x.0).
+            // We do this because the driver will bump build version when a non-breaking feature is introduced.
+            // Newer plugins may start using these new features not available in older drivers.
+            if (subjectVersion.Build > appVersion.Build)
+                return false;
+
+            // Always return false when driver's version is newer than plugin's declared upper support version.
+            // We do this as some plugins may be integrated into the driver in the future.
+            // We also do this as breaking changes may be introduced.
+            if (maxSupported != null && maxSupported < appVersion)
+                return false;
+
+            return true;
         }
     }
 }

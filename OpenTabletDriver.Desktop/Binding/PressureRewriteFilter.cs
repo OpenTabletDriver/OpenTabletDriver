@@ -5,7 +5,7 @@ using OpenTabletDriver.Plugin.Tablet;
 
 namespace OpenTabletDriver.Desktop.Binding
 {
-    [PluginIgnore]
+    [PluginIgnore(Reason = "Manually instanced during pipeline setup. It makes no sense to have multiple of these.")]
     public class PressureRewriteFilter : IPositionedPipelineElement<IDeviceReport>
     {
         public required float TipPressureThreshold
@@ -22,7 +22,7 @@ namespace OpenTabletDriver.Desktop.Binding
 
         public required uint MaxPenPressure { get; init; }
 
-        public void Consume(IDeviceReport? report)
+        public void Consume(IDeviceReport report)
         {
             if (report is ITabletReport tabletReport && tabletReport.Pressure != MaxPenPressure)
             {
@@ -42,7 +42,7 @@ namespace OpenTabletDriver.Desktop.Binding
             Emit?.Invoke(report);
         }
 
-        public event Action<IDeviceReport?>? Emit;
+        public event Action<IDeviceReport>? Emit;
         public PipelinePosition Position => PipelinePosition.PreTransform;
     }
 }

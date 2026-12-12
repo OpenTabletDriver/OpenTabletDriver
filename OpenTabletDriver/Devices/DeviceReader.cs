@@ -8,9 +8,9 @@ using OpenTabletDriver.Plugin.Tablet;
 
 namespace OpenTabletDriver.Devices
 {
-    public class DeviceReader<T> : IDisposable where T : class, IDeviceReport
+    public class DeviceReader : IDisposable
     {
-        public DeviceReader(IDeviceEndpoint endpoint, IReportParser<T> reportParser)
+        public DeviceReader(IDeviceEndpoint endpoint, IReportParser<IDeviceReport> reportParser)
         {
             Endpoint = endpoint;
             Parser = reportParser ?? throw new ArgumentNullException(nameof(reportParser));
@@ -38,7 +38,7 @@ namespace OpenTabletDriver.Devices
         /// <summary>
         /// The <see cref="IReportParser{T}"/> in which the device reports will be parsed with.
         /// </summary>
-        public IReportParser<T> Parser { private set; get; }
+        public IReportParser<IDeviceReport> Parser { get; }
 
         /// <summary>
         /// Whether to make an extra cloned report with data left unmodified.
@@ -48,7 +48,7 @@ namespace OpenTabletDriver.Devices
         /// <summary>
         /// Invoked when a new report comes in from the device.
         /// </summary>
-        public event EventHandler<T>? Report;
+        public event EventHandler<IDeviceReport>? Report;
 
         /// <summary>
         /// Invoked when a new report comes in from the device.
@@ -57,7 +57,7 @@ namespace OpenTabletDriver.Devices
         /// This will only be invoked when <see cref="RawClone"/> is set to true.
         /// This report is not meant in any way to be modified, as it is supposed to represent the original data.
         /// </remarks>
-        public event EventHandler<T>? RawReport;
+        public event EventHandler<IDeviceReport>? RawReport;
 
         /// <summary>
         /// Whether the device is actively emitting reports and being parsed.
@@ -111,7 +111,7 @@ namespace OpenTabletDriver.Devices
                 {
                     data = ReportStream!.Read();
 
-                    T? parsed;
+                    IDeviceReport parsed;
 
                     try
                     {
@@ -121,14 +121,12 @@ namespace OpenTabletDriver.Devices
                     {
                         Log.Write("Device", $"Unable to parse tablet data {Extensions.PrettyPrintHex(data)}", LogLevel.Warning);
                         Log.Exception(e);
-                        parsed = new DeviceReport(data) as T;
+                        parsed = new DeviceReport(data);
                     }
 
-                    if (parsed is not { } report) continue;
-
                     if (RawClone)
-                        OnRawReport(report);
-                    OnReport(report);
+                        OnRawReport(parsed);
+                    OnReport(parsed);
                 }
             }
             catch (ObjectDisposedException dex)
@@ -156,8 +154,8 @@ namespace OpenTabletDriver.Devices
             }
         }
 
-        protected virtual void OnReport(T report) => Report?.Invoke(this, report);
-        protected virtual void OnRawReport(T report) => RawReport?.Invoke(this, report);
+        protected virtual void OnReport(IDeviceReport report) => Report?.Invoke(this, report);
+        protected virtual void OnRawReport(IDeviceReport report) => RawReport?.Invoke(this, report);
 
         public void Dispose()
         {

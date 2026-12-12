@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace OpenTabletDriver.Desktop.Updater
@@ -11,7 +12,7 @@ namespace OpenTabletDriver.Desktop.Updater
         /// <returns>
         /// Returns an <see cref="UpdateInfo"/> if an update is available, otherwise returns null.
         /// </returns>
-        Task<UpdateInfo?> CheckForUpdates();
+        Task<UpdateInfo?> CheckForUpdates(CancellationToken ct = default);
 
         /// <summary>
         /// Installs an update.

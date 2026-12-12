@@ -2,7 +2,6 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using OpenTabletDriver.Desktop;
@@ -116,6 +115,8 @@ namespace OpenTabletDriver.Console
                 p.AbsoluteModeSettings.Display.Height = height;
                 p.AbsoluteModeSettings.Display.X = x;
                 p.AbsoluteModeSettings.Display.Y = y;
+
+                return Task.CompletedTask;
             });
         }
 
@@ -167,6 +168,7 @@ namespace OpenTabletDriver.Console
                 p.AbsoluteModeSettings.Tablet.X = x;
                 p.AbsoluteModeSettings.Tablet.Y = y;
                 p.AbsoluteModeSettings.Tablet.Rotation = rotation;
+                return Task.CompletedTask;
             });
         }
 
@@ -180,6 +182,7 @@ namespace OpenTabletDriver.Console
                 p.RelativeModeSettings.XSensitivity = xSens;
                 p.RelativeModeSettings.YSensitivity = ySens;
                 p.RelativeModeSettings.RelativeRotation = rotation;
+                return Task.CompletedTask;
             });
         }
 
@@ -191,9 +194,11 @@ namespace OpenTabletDriver.Console
                     throw new InvalidOperationException($"Could not find {nameof(p.RelativeModeSettings)} in profile");
 
                 p.RelativeModeSettings.ResetTime = TimeSpan.FromMilliseconds(ms);
+                return Task.CompletedTask;
             });
         }
 
+        // TODO: SetEraserBinding
         private static async Task SetTipBinding(string tablet, string name, float threshold)
         {
             await ModifyProfile(tablet, p =>
@@ -202,6 +207,7 @@ namespace OpenTabletDriver.Console
 
                 p.BindingSettings.TipButton = new PluginSettingStore(tipBinding);
                 p.BindingSettings.TipActivationThreshold = threshold;
+                return Task.CompletedTask;
             });
         }
 
@@ -212,6 +218,7 @@ namespace OpenTabletDriver.Console
                 var binding = AppInfo.PluginManager.ConstructObject<IBinding>(name) ?? throw new InvalidOperationException($"Could not construct binding with name {name}");
 
                 p.BindingSettings.PenButtons[index] = new PluginSettingStore(binding);
+                return Task.CompletedTask;
             });
         }
 
@@ -222,6 +229,7 @@ namespace OpenTabletDriver.Console
                 var binding = AppInfo.PluginManager.ConstructObject<IBinding>(name) ?? throw new InvalidOperationException($"Could not construct binding with name {name}");
 
                 p.BindingSettings.AuxButtons[index] = new PluginSettingStore(binding);
+                return Task.CompletedTask;
             });
         }
 
@@ -233,6 +241,7 @@ namespace OpenTabletDriver.Console
                     throw new InvalidOperationException($"Could not find {nameof(p.AbsoluteModeSettings)} in profile");
 
                 p.AbsoluteModeSettings.EnableClipping = isEnabled;
+                return Task.CompletedTask;
             });
         }
 
@@ -244,6 +253,7 @@ namespace OpenTabletDriver.Console
                     throw new InvalidOperationException($"Could not find {nameof(p.AbsoluteModeSettings)} in profile");
 
                 p.AbsoluteModeSettings.EnableAreaLimiting = isEnabled;
+                return Task.CompletedTask;
             });
         }
 
@@ -255,6 +265,7 @@ namespace OpenTabletDriver.Console
                     throw new InvalidOperationException($"Could not find {nameof(p.AbsoluteModeSettings)} in profile");
 
                 p.AbsoluteModeSettings.LockAspectRatio = isEnabled;
+                return Task.CompletedTask;
             });
         }
 
@@ -264,7 +275,11 @@ namespace OpenTabletDriver.Console
             if (outputMode == null)
                 await Out.WriteLineAsync($"Invalid output mode '{path}'. Use paths like in '{nameof(ListOutputModes).ToLower()}'");
             else
-                await ModifyProfile(tablet, p => p.OutputMode = outputMode);
+                await ModifyProfile(tablet, p =>
+                {
+                    p.OutputMode = outputMode;
+                    return Task.CompletedTask;
+                });
         }
 
         private static async Task EnableTabletFilters(string tablet, params string[] filters)
@@ -281,17 +296,13 @@ namespace OpenTabletDriver.Console
         private static async Task DisableTabletFilters(string tablet, params string[] filters)
         {
             await ModifyProfile(tablet, s =>
-            {
-                DisableAllInPluginStoreSettingsCollectionByPaths(s.Filters, filters);
-            });
+                DisableAllInPluginStoreSettingsCollectionByPaths(s.Filters, filters));
         }
 
         private static async Task DisableTools(string[] tools)
         {
             await ModifySettings(s =>
-            {
-                DisableAllInPluginStoreSettingsCollectionByPaths(s.Tools, tools);
-            });
+                DisableAllInPluginStoreSettingsCollectionByPaths(s.Tools, tools));
         }
 
         private static async Task ResetTabletFilters(string tablet, params string[] filtersToReset)
@@ -300,7 +311,7 @@ namespace OpenTabletDriver.Console
             {
                 foreach (var filterToReset in filtersToReset)
                     s.Filters = new PluginSettingStoreCollection(s.Filters.Where(filter => filter?.Path != filterToReset)!);
-                AppendPluginStoreSettingsCollectionByPaths<IPositionedPipelineElement<IDeviceReport>>(s.Filters, filtersToReset);
+                return AppendPluginStoreSettingsCollectionByPaths<IPositionedPipelineElement<IDeviceReport>>(s.Filters, filtersToReset);
             });
         }
 
@@ -397,6 +408,18 @@ namespace OpenTabletDriver.Console
         {
             var settings = await GetSettings();
             await Out.WriteLineAsync("Tools: " + string.Join(", ", settings.Tools.Format()));
+        }
+
+        private static async Task GetTablets()
+        {
+            if (!await EnsureDaemonReady()) return;
+
+            foreach (var tablet in await Driver.Instance!.GetTablets())
+            {
+                var vidPid = tablet.Identifiers.DistinctBy(x => (x.VendorID, x.ProductID)).Select(x
+                    => $"{x.VendorID}/{x.ProductID} ({x.VendorID:x4}/{x.ProductID:x4})");
+                await Out.WriteLineAsync($"{tablet.Properties.Name} (Vendor/Product IDs: [{string.Join(", ", vidPid)}]");
+            }
         }
 
         #endregion
@@ -503,7 +526,6 @@ namespace OpenTabletDriver.Console
                 var settings = await GetSettings();
                 var tempDir = Environment.GetEnvironmentVariable("TEMP") ?? AppInfo.Current.TemporaryDirectory;
                 var tempFile = $"OpenTabletDriver-{Guid.NewGuid()}.json";
-                var sha256 = SHA256.Create();
 
                 var path = Path.Join(tempDir, tempFile);
                 var cmd = $"{editor} {path}";

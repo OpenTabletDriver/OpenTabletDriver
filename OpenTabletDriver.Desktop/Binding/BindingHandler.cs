@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using OpenTabletDriver.Plugin;
 using OpenTabletDriver.Plugin.Attributes;
 using OpenTabletDriver.Plugin.Output;
@@ -8,7 +9,7 @@ using OpenTabletDriver.Plugin.Tablet.Wheel;
 
 namespace OpenTabletDriver.Desktop.Binding
 {
-    [PluginIgnore]
+    [PluginIgnore(Reason = "Initialized manually")]
     public class BindingHandler : IPositionedPipelineElement<IDeviceReport>
     {
         public BindingHandler(TabletReference tablet)
@@ -20,8 +21,8 @@ namespace OpenTabletDriver.Desktop.Binding
                 Wheels.Add(wheelIndex++, new WheelBindings(wheel));
         }
 
-        public ThresholdBindingState? Tip { set; get; }
-        public ThresholdBindingState? Eraser { set; get; }
+        public BindingState? Tip { set; get; }
+        public BindingState? Eraser { set; get; }
         private bool _isEraser;
 
         public Dictionary<int, BindingState?> PenButtons { set; get; } = new Dictionary<int, BindingState?>();
@@ -37,16 +38,16 @@ namespace OpenTabletDriver.Desktop.Binding
 
         private readonly TabletReference tablet;
 
-        public event Action<IDeviceReport?>? Emit;
+        public event Action<IDeviceReport>? Emit;
 
-        public void Consume(IDeviceReport? report)
+        public void Consume(IDeviceReport report)
         {
-            if (report != null)
-                HandleBinding(report);
+            HandleBinding(report);
 
             Emit?.Invoke(report);
         }
 
+        [SuppressMessage("ReSharper", "ConvertIfStatementToSwitchStatement")]
         public void HandleBinding(IDeviceReport report)
         {
             if (report is IEraserReport eraserReport)
@@ -138,9 +139,9 @@ namespace OpenTabletDriver.Desktop.Binding
         {
             float pressurePercent = (float)report.Pressure / (float)pen.MaxPressure * 100f;
             if (_isEraser)
-                Eraser?.Invoke(tablet, report, pressurePercent);
+                Eraser?.Invoke(tablet, report, pressurePercent > 0);
             else
-                Tip?.Invoke(tablet, report, pressurePercent);
+                Tip?.Invoke(tablet, report, pressurePercent > 0);
 
             HandleBindingCollection(tablet, report, PenButtons, report.PenButtons);
         }

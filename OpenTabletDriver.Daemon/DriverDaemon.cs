@@ -5,7 +5,6 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
-using System.Text;
 using System.Threading.Tasks;
 using OpenTabletDriver.Desktop;
 using OpenTabletDriver.Desktop.Binding;
@@ -28,6 +27,9 @@ using OpenTabletDriver.SystemDrivers;
 
 namespace OpenTabletDriver.Daemon
 {
+    /// <summary>
+    /// Reference implementation of <see cref="IDriverDaemon"/> which builds on top of <see cref="OpenTabletDriver.Driver"/>.
+    /// </summary>
     public class DriverDaemon : IDriverDaemon
     {
         private const string AVALONIA_REVISION = "0.7.0.0";
@@ -44,6 +46,10 @@ namespace OpenTabletDriver.Daemon
             };
 
             InitializePlatform();
+
+            Task.Run(LoadUserSettings).GetAwaiter().GetResult();
+            Debug.Assert(Settings != null);
+
             Driver.TabletsChanged += (sender, e) => TabletsChanged?.Invoke(sender, e);
             Driver.CompositeDeviceHub.DevicesChanged += async (sender, args) =>
             {
@@ -61,38 +67,6 @@ namespace OpenTabletDriver.Daemon
                 }
             };
 
-            foreach (var driverInfo in DriverInfo.GetDriverInfos())
-            {
-                var os = SystemInterop.CurrentPlatform switch
-                {
-                    PluginPlatform.Windows => "Windows",
-                    PluginPlatform.Linux => "Linux",
-                    PluginPlatform.MacOS => "MacOS",
-                    _ => null
-                };
-                var wikiUrl = $"https://opentabletdriver.net/Wiki/FAQ/{os}";
-
-                var message = new StringBuilder();
-                message.Append($"'{driverInfo.Name}' driver is detected.");
-
-                if (driverInfo.Status.HasFlag(DriverStatus.Blocking))
-                    message.Append(" It will block detection of tablets.");
-                if (driverInfo.Status.HasFlag(DriverStatus.Flaky))
-                    message.Append(" It will cause flaky support to tablets.");
-                if (driverInfo.Status.HasFlag(DriverStatus.Uncertain))
-                    message.Append(" It may be a false positive.");
-
-                var processStrings = safeGetProcessDetails(driverInfo.Processes);
-                message.Append($" Processes found: [" + string.Join(", ", processStrings) + "].");
-
-                if (os != null)
-                    message.Append($" If any problems arise, visit '{wikiUrl}'.");
-
-                Log.WriteNotify("Detect", message.ToString(), LogLevel.Warning);
-            }
-
-            LoadUserSettings().Wait();
-
             SleepDetector.Slept += async () =>
             {
                 if (System.Diagnostics.Debugger.IsAttached)
@@ -102,32 +76,6 @@ namespace OpenTabletDriver.Daemon
                 await DetectTablets();
                 await SetSettings(Settings);
             };
-        }
-
-        private static IEnumerable<string> safeGetProcessDetails(Process[] processes)
-        {
-            foreach (var driverProcess in processes)
-            {
-                var details = "";
-                try
-                {
-                    details += driverProcess.ProcessName;
-                }
-                catch
-                {
-                    details += "Failed to get ProcessName";
-                }
-
-                try
-                {
-                    details += ": " + driverProcess.MainModule?.FileName;
-                }
-                catch
-                {
-                    details += ": Failed to get FileName";
-                }
-                yield return details;
-            }
         }
 
         public event EventHandler<LogMessage>? Message;
@@ -204,8 +152,28 @@ namespace OpenTabletDriver.Daemon
             return await GetTablets();
         }
 
+        public Task SaveSettings(Settings? settings = null, string? filePath = null)
+        {
+            var settingsToSave = settings ?? Settings;
+
+            if (settingsToSave == null)
+                throw new ArgumentException($"Settings cannot be null if no settings have been set via {nameof(SetSettings)}", nameof(settings));
+
+            var fileToSaveTo = new FileInfo(filePath ?? AppInfo.Current.SettingsFile);
+
+            settingsToSave.Serialize(fileToSaveTo);
+
+            Log.Debug(nameof(SaveSettings),
+                $"Saved {(settings != null ? "foreign " : string.Empty)}settings to {fileToSaveTo.FullName}");
+
+            return Task.CompletedTask;
+        }
+
         public Task SetSettings(Settings? settings)
         {
+            foreach (var driverConflict in DriverInfo.GetDriverConflictStrings())
+                Log.WriteNotify("Detect", driverConflict, LogLevel.Warning);
+
             try
             {
                 foreach (var dev in Driver.InputDevices)
@@ -215,7 +183,7 @@ namespace OpenTabletDriver.Daemon
 
                 foreach (var dev in Driver.InputDevices)
                 {
-                    var tabletReference = dev.CreateReference();
+                    var tabletReference = dev.TabletReference;
                     string group = dev.Properties.Name;
                     var profile = Settings.Profiles[dev];
 
@@ -402,6 +370,8 @@ namespace OpenTabletDriver.Daemon
                 if (Settings!.Profiles.Any())
                     Settings.Serialize(settingsFile);
             }
+
+            Debug.Assert(Settings != null, "Loading user settings implies that Settings instance has been set, but it has not been set at the end of the function");
         }
 
         private static void MoveSettingsFile()
@@ -517,7 +487,7 @@ namespace OpenTabletDriver.Daemon
             if (pointer is IPenActionHandler penActionHandler)
                 bindingServiceProvider.AddService(() => penActionHandler);
 
-            var tip = bindingHandler.Tip = new ThresholdBindingState
+            var tip = bindingHandler.Tip = new BindingState
             {
                 Binding = settings.TipButton?.Construct<IBinding>(bindingServiceProvider, tabletReference),
             };
@@ -527,7 +497,7 @@ namespace OpenTabletDriver.Daemon
                 Log.Write(group, $"Tip Binding: [{tip.Binding}]@{settings.TipActivationThreshold}%");
             }
 
-            var eraser = bindingHandler.Eraser = new ThresholdBindingState
+            var eraser = bindingHandler.Eraser = new BindingState
             {
                 Binding = settings.EraserButton?.Construct<IBinding>(bindingServiceProvider, tabletReference),
             };
@@ -719,12 +689,22 @@ namespace OpenTabletDriver.Daemon
         public async Task<DiagnosticInfo> GetDiagnosticInfo()
         {
             var log = await GetCurrentLog();
-            return new DiagnosticInfo(log, await GetDevices());
+            return new DiagnosticInfo(log, await GetDevices(), Settings);
         }
 
         private void PostDebugReport(TabletReference tablet, IDeviceReport report)
         {
-            DeviceReport?.Invoke(this, new DebugReportData(tablet, report));
+            if (DeviceReport == null) return;
+
+            try
+            {
+                DeviceReport.Invoke(this, new DebugReportData(tablet, report));
+            }
+            catch (Exception e)
+            {
+                Log.Write(tablet.Properties.Name, "Failed sending debug report:", LogLevel.Warning);
+                Log.Exception(e, LogLevel.Debug);
+            }
         }
 
         public async Task<SerializedUpdateInfo?> CheckForUpdates()

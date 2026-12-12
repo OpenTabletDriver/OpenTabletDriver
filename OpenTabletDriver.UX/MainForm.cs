@@ -12,7 +12,6 @@ using Eto.Forms;
 using Newtonsoft.Json.Linq;
 using OpenTabletDriver.Desktop;
 using OpenTabletDriver.Desktop.Interop;
-using OpenTabletDriver.Desktop.Reflection;
 using OpenTabletDriver.Interop;
 using OpenTabletDriver.Plugin;
 using OpenTabletDriver.Plugin.Logging;
@@ -202,6 +201,9 @@ namespace OpenTabletDriver.UX
             }
         }
 
+        /// <summary>
+        /// Starts the Daemon watchdog if the daemon isn't already running, and if the platform can execute daemon watchdogs.
+        /// </summary>
         private static void StartDaemonWatchdog()
         {
             if (Instance.Exists("OpenTabletDriver.Daemon") || !DaemonWatchdog.CanExecute) return;
@@ -426,11 +428,9 @@ namespace OpenTabletDriver.UX
             // Load the application information from the daemon
             AppInfo.Current = await App.Driver.Instance.GetApplicationInfo();
 
-            AppInfo.PluginManager = new DesktopPluginManager();
-            AppInfo.PresetManager = new PresetManager();
-
-            // Load any new plugins
+            // Refresh managers with new information
             AppInfo.PluginManager.Load();
+            AppInfo.PresetManager.Refresh();
 
             // Show the startup greeter
             if (!File.Exists(AppInfo.Current.SettingsFile) && this.WindowState != WindowState.Minimized)
@@ -472,8 +472,15 @@ namespace OpenTabletDriver.UX
 
         private static async void LogToDriver(object? sender, LogMessage message)
         {
-            if (App.Driver.IsConnected)
-                await App.Driver.Instance.WriteMessage(message);
+            try
+            {
+                if (App.Driver.IsConnected)
+                    await App.Driver.Instance.WriteMessage(message);
+            }
+            catch (Exception)
+            {
+                Console.WriteLine($"ERR: Unable to log message to driver: {message}");
+            }
         }
 
         private void HandleDaemonDisconnected(object? sender, EventArgs e)
@@ -514,6 +521,8 @@ namespace OpenTabletDriver.UX
 
         private async Task LoadSettingsDialog()
         {
+            Debug.Assert(App.Driver.IsConnected, "Load dialog should be unavailable when no driver is connected");
+
             var fileDialog = Extensions.OpenFileDialog(
                 "Load OpenTabletDriver settings...",
                 Eto.EtoEnvironment.GetFolderPath(Eto.EtoSpecialFolder.Documents),
@@ -525,20 +534,12 @@ namespace OpenTabletDriver.UX
                 case DialogResult.Ok:
                 case DialogResult.Yes:
                     var file = new FileInfo(fileDialog.FileName);
-                    if (file.Exists)
+                    if (file.Exists && Settings.TryDeserialize(file, out var settings))
                     {
-                        if (Settings.TryDeserialize(file, out var settings))
-                        {
+                        if (await ApplySettings(settings: settings))
                             App.Current.Settings = settings;
-                            await App.Driver.Instance!.SetSettings(settings);
-                        }
                         else
-                        {
-                            MessageBox.Show(
-                                "Invalid settings file.",
-                                MessageBoxType.Error
-                            );
-                        }
+                            MessageBox.Show("Invalid settings file.", MessageBoxType.Error);
                     }
                     break;
             }
@@ -546,6 +547,8 @@ namespace OpenTabletDriver.UX
 
         private async Task SaveSettingsDialog()
         {
+            Debug.Assert(App.Driver.IsConnected, "Save dialog should be unavailable when no driver is connected");
+
             var fileDialog = Extensions.SaveFileDialog(
                 "Save OpenTabletDriver settings...",
                 Eto.EtoEnvironment.GetFolderPath(Eto.EtoSpecialFolder.Documents),
@@ -557,12 +560,9 @@ namespace OpenTabletDriver.UX
             {
                 case DialogResult.Ok:
                 case DialogResult.Yes:
-                    var file = new FileInfo(fileDialog.FileName);
-                    if (App.Current.Settings is Settings settings)
-                    {
-                        settings.Serialize(file);
-                        await ApplySettings();
-                    }
+                    await ApplySettings();
+                    var settings = await App.Driver.Instance.GetSettings();
+                    settings.Serialize(new FileInfo(fileDialog.FileName));
                     break;
             }
         }
@@ -573,28 +573,29 @@ namespace OpenTabletDriver.UX
 
             Debug.Assert(App.Driver.IsConnected, "Save should be disabled when no driver is connected");
 
-            if (App.Current.Settings is Settings settings)
+            if (App.Current.Settings.Profiles.Any(p => p.AbsoluteModeSettings?.Tablet.Width + p.AbsoluteModeSettings?.Tablet.Height == 0))
             {
-                if (settings.Profiles.Any(p => p.AbsoluteModeSettings?.Tablet.Width + p.AbsoluteModeSettings?.Tablet.Height == 0))
-                {
-                    var result = MessageBox.Show(
-                        "Warning: Your tablet area is invalid. Saving this configuration may cause problems." + Environment.NewLine +
-                        "Are you sure you want to save your configuration?",
-                        MessageBoxButtons.YesNo,
-                        MessageBoxType.Warning
-                    );
-                    if (result != DialogResult.Yes)
-                        return;
-                }
-
-                var appInfo = await App.Driver.Instance.GetApplicationInfo();
-                settings.Serialize(new FileInfo(appInfo.SettingsFile));
-                await ApplySettings();
+                var result = MessageBox.Show(
+                    "Warning: Your tablet area is invalid. Saving this configuration may cause problems." + Environment.NewLine +
+                    "Are you sure you want to save your configuration?",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxType.Warning
+                );
+                if (result != DialogResult.Yes)
+                    return;
             }
+
+            await ApplySettings(save: true);
         }
 
         private CancellationTokenSource _disableApplySaveButtons = new();
 
+        private const int _BUTTON_DISABLEMENT_MILLISECONDS = 1000;
+
+        /// <summary>
+        /// Disable the save and apply buttons temporarily for <see cref="_BUTTON_DISABLEMENT_MILLISECONDS"/>.
+        /// </summary>
+        /// <param name="disableSave">Whether the save button should also be disabled</param>
         private void DisableApplySaveButtons(bool disableSave = true)
         {
             Application.Instance.InvokeAsync(async () =>
@@ -607,7 +608,7 @@ namespace OpenTabletDriver.UX
                 applyButton.Enabled = false;
 
                 // debounce re-enabling task
-                await Task.Delay(1000, _disableApplySaveButtons.Token).ContinueWith(task =>
+                await Task.Delay(_BUTTON_DISABLEMENT_MILLISECONDS, _disableApplySaveButtons.Token).ContinueWith(task =>
                 {
                     if (task.IsCanceled) return;
 
@@ -617,7 +618,13 @@ namespace OpenTabletDriver.UX
             }).ConfigureAwait(false);
         }
 
-        private async Task ApplySettings()
+        /// <summary>
+        /// Apply (and optionally save) the currently set client settings into the daemon
+        /// </summary>
+        /// <param name="save">If the set settings should also be saved</param>
+        /// <param name="settings">(optional) The settings to save. Will use current <see cref="App.Settings"/> if <c>null</c>.</param>
+        /// <returns>Whether the settings applied (and saved) successfully or not</returns>
+        private async Task<bool> ApplySettings(bool save = false, Settings? settings = null)
         {
             DisableApplySaveButtons(false);
 
@@ -625,8 +632,12 @@ namespace OpenTabletDriver.UX
 
             try
             {
-                if (App.Current.Settings is Settings settings)
-                    await App.Driver.Instance.SetSettings(settings);
+                await App.Driver.Instance.SetSettings(settings ?? App.Current.Settings);
+
+                if (save)
+                    await App.Driver.Instance.SaveSettings();
+
+                return true;
             }
             catch (StreamJsonRpc.RemoteInvocationException riex) when (riex.ErrorData is JObject err)
             {
@@ -641,6 +652,8 @@ namespace OpenTabletDriver.UX
                 };
                 Log.Write(logMessage);
             }
+
+            return false;
         }
 
         private static void LoadPresets() => AppInfo.PresetManager.Refresh();

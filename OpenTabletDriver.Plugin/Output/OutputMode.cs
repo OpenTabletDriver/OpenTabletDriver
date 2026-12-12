@@ -18,7 +18,7 @@ namespace OpenTabletDriver.Plugin.Output
         private IList<IPositionedPipelineElement<IDeviceReport>> elements = [];
         private IPipelineElement<IDeviceReport>? entryElement;
 
-        public event Action<IDeviceReport?>? Emit;
+        public event Action<IDeviceReport>? Emit;
 
         protected bool Passthrough
         {

@@ -7,44 +7,56 @@ using StreamJsonRpc;
 
 namespace OpenTabletDriver.Desktop.RPC
 {
+    // Advice: Do not touch this class unless you've read https://microsoft.github.io/vs-streamjsonrpc/docs/getting-started.html
     public class RpcHost<T>(string pipeName)
         where T : class
     {
         public event EventHandler<bool>? ConnectionStateChanged;
 
-        public async Task Run(T host, CancellationToken ct)
+        public async Task Run(T host, CancellationToken ct = default)
         {
             while (!ct.IsCancellationRequested)
             {
-                var stream = CreateStream();
+                var stream = CreateStream(); // disposal manually handled in responder, no 'using' is intentional here
                 try
                 {
-                    await stream.WaitForConnectionAsync(ct);
+                    await stream.WaitForConnectionAsync(ct).ConfigureAwait(false);
+                    _ = respondToRpcRequestAsync(host, stream, ct);
+                    stream = null; // successfully passed to responder, stream disposal is no longer our responsibility
                 }
                 catch (OperationCanceledException) { } // ignore exceptions caused by daemon shutting down
-
-                _ = RespondToRpcRequestAsync(host, stream, ct);
+                finally
+                {
+                    if (stream != null) // stream unhandled, we must dispose
+                        await stream.DisposeAsync().ConfigureAwait(false);
+                }
             }
         }
 
-        private async Task RespondToRpcRequestAsync(T host, NamedPipeServerStream stream, CancellationToken ct)
+        private async Task respondToRpcRequestAsync(T host, NamedPipeServerStream clientStream, CancellationToken ct = default)
         {
+            await using var stream = clientStream; // ensure disposal
+
             try
             {
                 using var rpc = new JsonRpc(stream, stream, host);
+
+                // Increase exception fidelity
                 rpc.ExceptionStrategy = ExceptionProcessing.ISerializable;
+
                 ConnectionStateChanged?.Invoke(this, true);
                 rpc.StartListening();
-                await rpc.Completion.WaitAsync(ct);
+
+                // Wait for completion or cancellation token
+                await rpc.Completion.WaitAsync(ct).ConfigureAwait(false);
             }
-            catch (TaskCanceledException) { } // ignore exceptions caused by daemon shutting down
+            catch (OperationCanceledException) { } // ignore exceptions caused by daemon shutting down
             catch (Exception ex)
             {
                 Log.Exception(ex);
             }
 
             ConnectionStateChanged?.Invoke(this, false);
-            await stream.DisposeAsync();
         }
 
         private NamedPipeServerStream CreateStream()

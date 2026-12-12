@@ -14,7 +14,7 @@ namespace OpenTabletDriver.Desktop.Interop.Timer
     internal class LinuxTimer : ITimer, IDisposable
     {
         private Thread? _timerThread;
-        private readonly object _stateLock = new object();
+        private readonly Lock _stateLock = new();
         private int _timerFD;
         private ITimerSpec _timerSpec;
 

@@ -1,11 +1,12 @@
 using System;
+using System.Threading;
 using Eto.Forms;
 
 namespace OpenTabletDriver.UX.Windows
 {
     public class WindowSingleton<T> where T : Window, new()
     {
-        private readonly object sync = new();
+        private readonly Lock sync = new();
         private T? window;
 
         public T GetWindow()

@@ -26,7 +26,7 @@ namespace OpenTabletDriver.Devices
             Log.Write(nameof(RootHub), $"Initialized internal child hubs: {string.Join(", ", hubs.Select(h => h.GetType().Name))}", LogLevel.Debug);
         }
 
-        private readonly object syncObject = new();
+        private readonly Lock syncObject = new();
         private readonly HashSet<IDeviceHub> internalHubs;
         private readonly HashSet<IDeviceHub> hubs;
         private List<IDeviceEndpoint> oldEndpoints = [];
@@ -113,12 +113,12 @@ namespace OpenTabletDriver.Devices
 
             if (version == lastVersion)
             {
-                Log.Write(nameof(RootHub), "Invoking DevicesChanged", LogLevel.Debug);
+                Log.Debug(nameof(RootHub), "Invoking DevicesChanged");
                 DevicesChanged?.Invoke(this, new DevicesChangedEventArgs(oldEndpoints, endpoints));
             }
             else
             {
-                Log.Write(nameof(RootHub), $"Debounced {sender?.GetType().Name}'s DevicesChanged event");
+                Log.Debug(nameof(RootHub), $"Debounced {sender?.GetType().Name}'s DevicesChanged event");
             }
 
             Interlocked.Decrement(ref currentlyDebouncing);

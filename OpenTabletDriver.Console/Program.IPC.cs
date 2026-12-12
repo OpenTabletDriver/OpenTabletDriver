@@ -18,23 +18,19 @@ namespace OpenTabletDriver.Console
         /// </remarks>
         public static async Task<bool> EnsureDaemonReady()
         {
+            if (Driver.IsConnected) return true;
+
             if (!Instance.Exists("OpenTabletDriver.Daemon"))
             {
-                System.Console.WriteLine("OpenTabletDriver Daemon not running");
+                await System.Console.Error.WriteLineAsync("OpenTabletDriver Daemon not running");
                 return false;
             }
 
-            if (!Driver.IsConnected)
-                await Driver.Connect();
-
-            if (!pluginsLoaded)
-            {
-                pluginsLoaded = true;
-                AppInfo.PluginManager.Load();
-            }
+            await Driver.Connect();
+            AppInfo.Current = await Driver.Instance!.GetApplicationInfo();
+            AppInfo.PluginManager.Load();
 
             return true;
         }
-
     }
 }
