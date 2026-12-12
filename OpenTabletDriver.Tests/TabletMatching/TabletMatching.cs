@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
@@ -26,7 +27,7 @@ namespace OpenTabletDriver.Tests.TabletMatching
     public record struct SingleTabletIdentifier(
         string DetectionName,
         IReadOnlyCollection<SerializedDeviceEndpoint> DeviceIdentifiers,
-        IReadOnlyDictionary<byte, string> DeviceStrings
+        IReadOnlyDictionary<int, string> DeviceStrings
     );
 
     [JsonSourceGenerationOptions(PreferredObjectCreationHandling = JsonObjectCreationHandling.Populate)]
@@ -35,16 +36,16 @@ namespace OpenTabletDriver.Tests.TabletMatching
 
     public static class TabletMatching
     {
-        public static TheoryData<SingleTabletIdentifier> SingleTabletIdentifiers { get; } = GetSingleTabletIdentifiers();
+        public static TheoryData<List<SingleTabletIdentifier>> SingleTabletIdentifiers { get; } = GetSingleTabletIdentifiers();
 
-        private static TheoryData<SingleTabletIdentifier> GetSingleTabletIdentifiers()
+        private static TheoryData<List<SingleTabletIdentifier>> GetSingleTabletIdentifiers()
         {
-            var result = new TheoryData<SingleTabletIdentifier>();
+            var result = new TheoryData<List<SingleTabletIdentifier>>();
 
             foreach (string testFile in Directory.EnumerateFiles(GetSingleTabletIdentifiersDir(), "*.json"))
             {
                 var reader = new Utf8JsonReader(File.ReadAllBytes(testFile));
-                result.Add(JsonSerializer.Deserialize(ref reader, SerializationModeOptionsContext.Default.SingleTabletIdentifier));
+                result.Add(JsonSerializer.Deserialize<List<SingleTabletIdentifier>>(ref reader) ?? throw new Exception("TabletMatching JSON parsing fail"));
             }
 
             return result;
