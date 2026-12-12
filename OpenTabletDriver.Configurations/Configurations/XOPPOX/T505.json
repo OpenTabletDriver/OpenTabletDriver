@@ -1,0 +1,47 @@
+{
+  "Name": "XOPPOX T505",
+  "Specifications": {
+    "Digitizer": {
+      "Width": 190,
+      "Height": 147,
+      "MaxX": 4095,
+      "MaxY": 4095
+    },
+    "Pen": {
+      "MaxPressure": 770,
+      "ButtonCount": 2
+    },
+    "AuxiliaryButtons": {
+      "ButtonCount": 8
+    }
+  },
+  "DigitizerIdentifiers": [
+    {
+      "VendorID": 2290,
+      "ProductID": 26641,
+      "InputReportLength": 64,
+      "ReportParser": "OpenTabletDriver.Configurations.Parsers.XOPPOX.T505ReportParser",
+      "DeviceStrings": {
+        "2": "T505 Graphic Tablet"
+      }
+    }
+  ],
+  "AuxiliaryDeviceIdentifiers": [
+    {
+      "VendorID": 2290,
+      "ProductID": 26641,
+      "InputReportLength": 8,
+      "ReportParser": "OpenTabletDriver.Configurations.Parsers.XOPPOX.T505ReportParser",
+      "FeatureInitReport": [
+        "CAMA//AA//A="
+      ],
+      "DeviceStrings": {
+        "2": "T505 Graphic Tablet"
+      }
+    }
+  ],
+  "Attributes": {
+    "libinputoverride": "1",
+    "SkipTests": "LPI_DIGITIZER_X,LPI_DIGITIZER_Y,LPI_SAME_ACROSS_AXES"
+  }
+}
