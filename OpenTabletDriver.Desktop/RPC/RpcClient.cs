@@ -30,12 +30,15 @@ namespace OpenTabletDriver.Desktop.RPC
             this.stream = GetStream();
             await this.stream.ConnectAsync();
 
-            rpc = new JsonRpc(this.stream);
+            var eh = RPC.Helpers.GetFormatter();
+            LengthHeaderMessageHandler messageHandler = new(stream, stream, eh);
+            rpc = new JsonRpc(messageHandler);
             rpc.Disconnected += (_, _) =>
             {
                 this.stream.Dispose();
                 OnDisconnected();
                 rpc.Dispose();
+                eh.Dispose();
             };
             rpc.ExceptionStrategy = ExceptionProcessing.ISerializable;
 

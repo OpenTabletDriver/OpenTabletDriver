@@ -24,10 +24,14 @@ namespace OpenTabletDriver.Benchmarks.Output
                         {
                             MaxX = 2000,
                             MaxY = 2000,
-                            Width = 20,
-                            Height = 20,
+                            WidthAsDecimal = 20,
+                            HeightAsDecimal = 20,
                         },
-                        Pen = new PenSpecifications()
+                        Pen = new PenSpecifications
+                        {
+                            MaxPressure = 8191,
+                            ButtonCount = 2,
+                        }
                     },
                     Name = "Fake Name",
                     DigitizerIdentifiers = [],

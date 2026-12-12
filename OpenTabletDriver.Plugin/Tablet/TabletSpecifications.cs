@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
 
 namespace OpenTabletDriver.Plugin.Tablet
 {
@@ -8,14 +7,12 @@ namespace OpenTabletDriver.Plugin.Tablet
         /// <summary>
         /// Specifications for the tablet digitizer.
         /// </summary>
-        [Required(ErrorMessage = $"{nameof(Digitizer)} specifications must be defined")]
-        public required DigitizerSpecifications Digitizer { set; get; } = new();
+        public required DigitizerSpecifications Digitizer { get; init; }
 
         /// <summary>
         /// Specifications for the tablet's pen.
         /// </summary>
-        [Required(ErrorMessage = $"{nameof(Pen)} specifications must be defined")]
-        public required PenSpecifications Pen { set; get; } = new();
+        public required PenSpecifications Pen { get; init; }
 
         /// <summary>
         /// Specifications for the auxiliary buttons.

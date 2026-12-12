@@ -2,7 +2,7 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Reflection;
-using Newtonsoft.Json;
+using System.Text.Json;
 using OpenTabletDriver.Desktop.Profiles;
 using OpenTabletDriver.Desktop.Reflection;
 using OpenTabletDriver.Plugin;
@@ -15,35 +15,30 @@ namespace OpenTabletDriver.Desktop
         private PluginSettingStoreCollection tools = new PluginSettingStoreCollection();
         private string revision = GetVersion();
 
-        [JsonProperty(nameof(Revision))]
         public string Revision
         {
             set => this.RaiseAndSetIfChanged(ref revision, value);
             get => revision;
         }
 
-        [JsonProperty(nameof(Profiles))]
         public ProfileCollection Profiles
         {
             set => this.RaiseAndSetIfChanged(ref profiles, value);
             get => profiles;
         }
 
-        [JsonProperty(nameof(LockUsableAreaDisplay))]
         public bool LockUsableAreaDisplay
         {
             get;
             set => this.RaiseAndSetIfChanged(ref field, value);
         } = true;
 
-        [JsonProperty(nameof(LockUsableAreaTablet))]
         public bool LockUsableAreaTablet
         {
             get;
             set => this.RaiseAndSetIfChanged(ref field, value);
         } = true;
 
-        [JsonProperty(nameof(Tools))]
         public PluginSettingStoreCollection Tools
         {
             set => RaiseAndSetIfChanged(ref this.tools, value);
@@ -66,11 +61,6 @@ namespace OpenTabletDriver.Desktop
 
         #region Custom Serialization
 
-        private static readonly JsonSerializer serializer = new JsonSerializer
-        {
-            Formatting = Formatting.Indented
-        };
-
         public static bool TryDeserialize(FileInfo file, [NotNullWhen(true)] out Settings? settings)
         {
             try
@@ -87,10 +77,9 @@ namespace OpenTabletDriver.Desktop
 
             static Settings? deserialize(FileInfo file)
             {
-                using (var stream = file.OpenRead())
-                using (var sr = new StreamReader(stream))
-                using (var jr = new JsonTextReader(sr))
-                    return serializer.Deserialize<Settings>(jr);
+                using var stream = file.OpenRead();
+                using var sr = new StreamReader(stream);
+                return JsonSerializer.Deserialize(sr.ReadToEnd(), DesktopJsonSerializerContext.Default.Settings);
             }
         }
 
@@ -107,9 +96,8 @@ namespace OpenTabletDriver.Desktop
                 if (file.Exists)
                     file.Delete();
 
-                using (var sw = file.CreateText())
-                using (var jw = new JsonTextWriter(sw))
-                    serializer.Serialize(jw, this);
+                using var sw = file.CreateText();
+                sw.Write(JsonSerializer.Serialize(this, DesktopJsonSerializerContext.Default.Settings));
             }
             catch (UnauthorizedAccessException)
             {

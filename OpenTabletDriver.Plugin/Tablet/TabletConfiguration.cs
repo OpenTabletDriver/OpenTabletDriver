@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 
 namespace OpenTabletDriver.Plugin.Tablet
 {
@@ -13,19 +13,16 @@ namespace OpenTabletDriver.Plugin.Tablet
         /// <summary>
         /// The tablet's name.
         /// </summary>
-        [Required(ErrorMessage = $"Tablet {nameof(Name)} is required")]
         public required string Name { set; get; } = string.Empty;
 
         /// <summary>
         /// The tablet's specifications.
         /// </summary>
-        [Required(ErrorMessage = $"Tablet {nameof(Specifications)} is required")]
         public required TabletSpecifications Specifications { set; get; }
 
         /// <summary>
         /// The digitizer device identifier.
         /// </summary>
-        [Required(ErrorMessage = $"Tablet {nameof(DigitizerIdentifiers)} are required")]
         [MinLength(1, ErrorMessage = "Requires at least 1 identifier")]
         public required List<DeviceIdentifier> DigitizerIdentifiers { set; get; }
 
@@ -54,7 +51,7 @@ namespace OpenTabletDriver.Plugin.Tablet
 
         // hack which allows us to deserialize the object for backwards compatibility, but not emit it in serialization
 #pragma warning disable CS0618 // Type or member is obsolete
-        [JsonProperty(nameof(AuxilaryDeviceIdentifiers))]
+        [JsonPropertyName(nameof(AuxilaryDeviceIdentifiers))]
         private List<DeviceIdentifier>? AuxilaryDeviceIdentifiers2
         {
             set => AuxilaryDeviceIdentifiers = value;

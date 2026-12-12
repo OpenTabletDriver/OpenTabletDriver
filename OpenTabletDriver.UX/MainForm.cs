@@ -9,7 +9,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Eto.Drawing;
 using Eto.Forms;
-using Newtonsoft.Json.Linq;
 using OpenTabletDriver.Desktop;
 using OpenTabletDriver.Desktop.Interop;
 using OpenTabletDriver.Interop;
@@ -536,10 +535,8 @@ namespace OpenTabletDriver.UX
                     var file = new FileInfo(fileDialog.FileName);
                     if (file.Exists && Settings.TryDeserialize(file, out var settings))
                     {
-                        if (await ApplySettings(settings: settings))
-                            App.Current.Settings = settings;
-                        else
-                            MessageBox.Show("Invalid settings file.", MessageBoxType.Error);
+                        await ApplySettings(settings: settings);
+                        App.Current.Settings = settings;
                     }
                     break;
             }
@@ -618,13 +615,15 @@ namespace OpenTabletDriver.UX
             }).ConfigureAwait(false);
         }
 
+        private readonly InvalidOperationException _invalidSettingsException = new("The specified settings are invalid");
+
         /// <summary>
         /// Apply (and optionally save) the currently set client settings into the daemon
         /// </summary>
         /// <param name="save">If the set settings should also be saved</param>
         /// <param name="settings">(optional) The settings to save. Will use current <see cref="App.Settings"/> if <c>null</c>.</param>
         /// <returns>Whether the settings applied (and saved) successfully or not</returns>
-        private async Task<bool> ApplySettings(bool save = false, Settings? settings = null)
+        private async Task ApplySettings(bool save = false, Settings? settings = null)
         {
             DisableApplySaveButtons(false);
 
@@ -636,24 +635,13 @@ namespace OpenTabletDriver.UX
 
                 if (save)
                     await App.Driver.Instance.SaveSettings();
-
-                return true;
             }
-            catch (StreamJsonRpc.RemoteInvocationException riex) when (riex.ErrorData is JObject err)
+            catch (StreamJsonRpc.RemoteInvocationException riex)
             {
-                var type = (string)err["type"]!;
-                var message = (string)err["message"]!;
-                var stack = (string)err["stack"]!;
-                var logMessage = new LogMessage
-                {
-                    Group = type,
-                    Message = message,
-                    StackTrace = stack
-                };
-                Log.Write(logMessage);
+                if (riex.InnerException is not null)
+                    throw new AggregateException(_invalidSettingsException, riex.InnerException);
+                throw _invalidSettingsException;
             }
-
-            return false;
         }
 
         private static void LoadPresets() => AppInfo.PresetManager.Refresh();
