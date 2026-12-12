@@ -1,7 +1,10 @@
 using System;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
+using System.IO;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using OpenTabletDriver.Native.Windows.USB;
 using OpenTabletDriver.Plugin.Devices;
 using static OpenTabletDriver.Native.Windows.WinUsb;
@@ -51,7 +54,9 @@ namespace OpenTabletDriver.Devices.WinUSB
         public byte[] Read()
         {
             Debug.Assert(readBuffer != null, "Tried to read without an initialized read buffer");
-            WinUsb_ReadPipe(winUsbHandle, readPipe, readPtr, (uint)readBuffer.Length, out var bytesRead, null);
+            if (!WinUsb_ReadPipe(winUsbHandle, readPipe, readPtr, (uint)readBuffer.Length, out var bytesRead, null))
+                throw new IOException("I/O disconnected.", new Win32Exception(Marshal.GetLastWin32Error()));
+
             return bytesRead < readBuffer.Length
                 ? readBuffer.AsSpan(0, (int)bytesRead).ToArray()
                 : readBuffer;
