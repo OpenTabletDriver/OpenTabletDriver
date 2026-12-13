@@ -257,6 +257,7 @@
 | Parblo Ninos M                     |    Has Quirks     | Aux buttons are not in order. Physical dimensions are unconfirmed. If you have this tablet please help us update the dimensions.
 | Parblo Ninos N7B                   |    Has Quirks     | Physical dimensions are unconfirmed - both axes have mismatching LPI's and neither LPI's are commonly seen. If you have this tablet please help us update the dimensions.
 | Parblo Ninos S                     |    Has Quirks     | Aux buttons are not in order.
+| Parrot Products GT1060P            |    Has Quirks     | Pen position stops updating for a short time after a pen button is pressed or released. This is firmware behaviour and also happens with the vendor driver.
 | Silvercrest SGT 10.6 A2            |    Has Quirks     | Windows: Requires Zadig's WinUSB to be installed on interface 0
 | Trust Flex Design Tablet           |    Has Quirks     | Windows: Requires Zadig's WinUSB to be installed
 | Turcom TS-6580                     |    Has Quirks     | Windows: Requires Zadig's WinUSB to be installed on interface 0

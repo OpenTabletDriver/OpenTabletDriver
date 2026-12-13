@@ -1,0 +1,46 @@
+{
+  "Name": "Parrot Products GT1060P",
+  "Specifications": {
+    "Digitizer": {
+      "Width": 254,
+      "Height": 158.75,
+      "MaxX": 4095,
+      "MaxY": 4095
+    },
+    "Pen": {
+      "MaxPressure": 1023,
+      "ButtonCount": 2
+    },
+    "AuxiliaryButtons": {
+      "ButtonCount": 10
+    }
+  },
+  "DigitizerIdentifiers": [
+    {
+      "VendorID": 2290,
+      "ProductID": 26641,
+      "InputReportLength": 64,
+      "ReportParser": "OpenTabletDriver.Configurations.Parsers.ParrotProducts.GT1060PReportParser"
+    }
+  ],
+  "AuxiliaryDeviceIdentifiers": [
+    {
+      "VendorID": 2290,
+      "ProductID": 26641,
+      "InputReportLength": 8,
+      "OutputReportLength": 9,
+      "FeatureReportLength": 8,
+      "ReportParser": "OpenTabletDriver.Plugin.Tablet.AuxReportParser",
+      "FeatureInitReport": [
+        "CAQdAf//Bkg=",
+        "CAMA//AA//A=",
+        "CAMA//AA//A=",
+        "CAYBAAAAAAA="
+      ]
+    }
+  ],
+  "Attributes": {
+    "libinputoverride": "1",
+    "SkipTests": "LPI_DIGITIZER_X,LPI_DIGITIZER_Y,LPI_SAME_ACROSS_AXES"
+  }
+}
