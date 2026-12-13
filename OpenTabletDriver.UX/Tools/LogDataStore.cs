@@ -8,7 +8,7 @@ using OpenTabletDriver.Plugin.Logging;
 
 namespace OpenTabletDriver.UX.Tools
 {
-    public class LogDataStore : INotifyCollectionChanged, ICollection<LogMessage>
+    public sealed class LogDataStore : INotifyCollectionChanged, ICollection<LogMessage>
     {
         public LogDataStore(IEnumerable<LogMessage> currentMessages)
         {
@@ -55,13 +55,13 @@ namespace OpenTabletDriver.UX.Tools
             }
         }
 
-        protected virtual void OnCollectionChanged(NotifyCollectionChangedAction action = NotifyCollectionChangedAction.Reset)
+        private void OnCollectionChanged(NotifyCollectionChangedAction action = NotifyCollectionChangedAction.Reset)
         {
             var args = new NotifyCollectionChangedEventArgs(action);
             CollectionChanged?.Invoke(this, args);
         }
 
-        protected void OnCollectionChanged(NotifyCollectionChangedAction action, object obj)
+        private void OnCollectionChanged(NotifyCollectionChangedAction action, object obj)
         {
             var args = new NotifyCollectionChangedEventArgs(action, obj);
             CollectionChanged?.Invoke(this, args);

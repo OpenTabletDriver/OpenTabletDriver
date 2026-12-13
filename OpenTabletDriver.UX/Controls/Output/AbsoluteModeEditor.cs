@@ -12,7 +12,7 @@ using OpenTabletDriver.UX.Controls.Utilities;
 
 namespace OpenTabletDriver.UX.Controls.Output
 {
-    public class AbsoluteModeEditor : Panel
+    public sealed class AbsoluteModeEditor : Panel
     {
         public AbsoluteModeEditor()
         {
@@ -144,7 +144,7 @@ namespace OpenTabletDriver.UX.Controls.Output
 
         public event EventHandler<EventArgs>? SettingsChanged;
 
-        protected virtual void OnSettingsChanged()
+        private void OnSettingsChanged()
         {
             handlingSettingsChanging = true;
             SettingsChanged?.Invoke(this, new EventArgs());

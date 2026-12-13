@@ -8,7 +8,7 @@ using OpenTabletDriver.Plugin.Platform.Pointer;
 
 namespace OpenTabletDriver.Desktop.Interop.Input.Absolute
 {
-    public class EvdevVirtualTablet : IPenActionHandler, IAbsolutePointer, IPressureHandler, ITiltHandler, IRotationHandler, IEraserHandler, IHoverDistanceHandler, ISynchronousPointer, IDisposable
+    public sealed class EvdevVirtualTablet : IPressureHandler, IAbsolutePointer, IPenActionHandler, ISynchronousPointer, ITiltHandler, IRotationHandler, IEraserHandler, IHoverDistanceHandler, IDisposable
     {
         private const int RESOLUTION = 1000; // subpixels per screen pixel
 
@@ -178,12 +178,11 @@ namespace OpenTabletDriver.Desktop.Interop.Input.Absolute
         public void Dispose()
         {
             Dispose(true);
-            GC.SuppressFinalize(this);
         }
 
         private bool _isDisposed;
 
-        protected virtual void Dispose(bool disposing)
+        private void Dispose(bool disposing)
         {
             if (_isDisposed) return;
 

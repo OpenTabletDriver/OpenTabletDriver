@@ -20,7 +20,7 @@ using OpenTabletDriver.UX.Controls;
 
 namespace OpenTabletDriver.UX
 {
-    public class MainForm : DesktopForm
+    public sealed class MainForm : DesktopForm
     {
         public MainForm()
         {
@@ -136,7 +136,7 @@ namespace OpenTabletDriver.UX
             }
         }
 
-        protected void InitializePlatform()
+        private void InitializePlatform()
         {
             switch (SystemInterop.CurrentPlatform)
             {
