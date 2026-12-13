@@ -161,7 +161,7 @@ namespace OpenTabletDriver.Daemon
 
             var fileToSaveTo = new FileInfo(filePath ?? AppInfo.Current.SettingsFile);
 
-            settingsToSave.Serialize(fileToSaveTo);
+            Serialization.Serialize(fileToSaveTo, settingsToSave);
 
             Log.Debug(nameof(SaveSettings),
                 $"Saved {(settings != null ? "foreign " : string.Empty)}settings to {fileToSaveTo.FullName}");
@@ -349,7 +349,7 @@ namespace OpenTabletDriver.Daemon
 
             if (settingsFile.Exists)
             {
-                if (Settings.TryDeserialize(settingsFile, out var settings) &&
+                if (Serialization.TryDeserialize(settingsFile, out Settings? settings) &&
                     settings.Revision != AVALONIA_REVISION)
                 {
                     settings.Revision = Settings.GetVersion(); // ensure Revision matches Daemon version
@@ -368,7 +368,7 @@ namespace OpenTabletDriver.Daemon
 
                 // only save fresh settings if a tablet was configured
                 if (Settings!.Profiles.Any())
-                    Settings.Serialize(settingsFile);
+                    Serialization.Serialize(settingsFile, Settings);
             }
 
             Debug.Assert(Settings != null, "Loading user settings implies that Settings instance has been set, but it has not been set at the end of the function");

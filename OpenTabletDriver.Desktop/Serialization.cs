@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using Newtonsoft.Json;
 using OpenTabletDriver.Desktop.Converters;
@@ -5,6 +6,7 @@ using OpenTabletDriver.Plugin;
 
 namespace OpenTabletDriver.Desktop
 {
+    [RequiresUnreferencedCode("This uses Newtonsoft.Json's serializer which relies on reflection over types that may be removed when trimming.")]
     public static class Serialization
     {
         static Serialization()
@@ -23,12 +25,12 @@ namespace OpenTabletDriver.Desktop
             Log.Exception(args.ErrorContext.Error);
         }
 
-        public static bool TryDeserialize<T>(FileInfo file, out T? value)
+        public static bool TryDeserialize<T>(FileInfo file, [NotNullWhen(true)] out T? value)
         {
             try
             {
                 value = Deserialize<T>(file);
-                return true;
+                return value != null;
             }
             catch (JsonException)
             {

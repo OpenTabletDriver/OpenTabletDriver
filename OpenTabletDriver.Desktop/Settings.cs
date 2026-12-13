@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Reflection;
+using JetBrains.Annotations;
 using Newtonsoft.Json;
 using OpenTabletDriver.Desktop.Profiles;
 using OpenTabletDriver.Desktop.Reflection;
@@ -64,35 +65,9 @@ namespace OpenTabletDriver.Desktop
             return new ProfileCollection(AppInfo.PluginManager.GetService<IDriver>()!.Tablets);
         }
 
-        #region Custom Serialization
-
-        private static readonly JsonSerializer serializer = new JsonSerializer
-        {
-            Formatting = Formatting.Indented
-        };
-
+        [PublicAPI, Obsolete("Use 'Serialization.TryDeserialize<Settings>()'")]
         public static bool TryDeserialize(FileInfo file, [NotNullWhen(true)] out Settings? settings)
-        {
-            try
-            {
-                settings = deserialize(file);
-                return settings != null;
-            }
-            catch (JsonException ex)
-            {
-                Log.Exception(ex);
-                settings = default;
-                return false;
-            }
-
-            static Settings? deserialize(FileInfo file)
-            {
-                using (var stream = file.OpenRead())
-                using (var sr = new StreamReader(stream))
-                using (var jr = new JsonTextReader(sr))
-                    return serializer.Deserialize<Settings>(jr);
-            }
-        }
+            => Serialization.TryDeserialize(file, out settings);
 
         public static string GetVersion()
         {
@@ -100,23 +75,8 @@ namespace OpenTabletDriver.Desktop
             return Assembly.GetEntryAssembly()?.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion!;
         }
 
+        [PublicAPI, Obsolete("Use 'Serialization.Serialize(file, Settings)'")]
         public void Serialize(FileInfo file)
-        {
-            try
-            {
-                if (file.Exists)
-                    file.Delete();
-
-                using (var sw = file.CreateText())
-                using (var jw = new JsonTextWriter(sw))
-                    serializer.Serialize(jw, this);
-            }
-            catch (UnauthorizedAccessException)
-            {
-                Log.Write("Settings", $"OpenTabletDriver doesn't have permission to save persistent settings to {file.DirectoryName}", LogLevel.Error);
-            }
-        }
-
-        #endregion
+            => Serialization.Serialize(file, this);
     }
 }

@@ -14,19 +14,19 @@ namespace OpenTabletDriver.Benchmarks.Misc
         public SettingsDeSerializationBenchmark()
         {
             _benchmarkFile = new(Path.GetRandomFileName());
-            _settings.Serialize(_benchmarkFile);
+            Serialization.Serialize(_benchmarkFile, _settings);
         }
 
         [Benchmark]
         public void SettingsSerialization()
         {
-            _settings.Serialize(_benchmarkFile);
+            Serialization.Serialize(_benchmarkFile, _settings);
         }
 
         [Benchmark]
         public void SettingsDeserialization()
         {
-            Settings.TryDeserialize(_benchmarkFile, out _);
+            Serialization.TryDeserialize<Settings>(_benchmarkFile, out _);
         }
 
         protected virtual void Dispose(bool disposing)
