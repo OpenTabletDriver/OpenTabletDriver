@@ -1,5 +1,7 @@
 using System;
 using System.Linq;
+using Nerdbank.JsonRpc;
+using Nerdbank.MessagePack;
 
 namespace OpenTabletDriver.Desktop
 {
@@ -29,5 +31,8 @@ namespace OpenTabletDriver.Desktop
 
             return rv;
         }
+
+        public static MessagePackSerializer DefaultSerializer { get; } =
+            JsonRpcMessagePackChannel.DefaultSerializer.WithSystemTextJsonConverters();
     }
 }

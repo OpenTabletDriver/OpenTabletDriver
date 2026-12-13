@@ -10,6 +10,7 @@ using OpenTabletDriver.Plugin.Tablet;
 namespace OpenTabletDriver.Configurations
 {
     // ReSharper disable once ClassNeverInstantiated.Global
+    [JsonSourceGenerationOptions(WriteIndented = true, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
     [JsonSerializable(typeof(TabletConfiguration))]
     public partial class DeviceConfigurationSourceGenerationContext : JsonSerializerContext;
 

@@ -8,10 +8,8 @@ using System.Threading.Tasks;
 using Eto.Drawing;
 using Eto.Forms;
 using OpenTabletDriver.Desktop.Profiles;
-using OpenTabletDriver.Plugin;
 using OpenTabletDriver.Plugin.Tablet;
 using OpenTabletDriver.UX.Dialogs;
-using StreamJsonRpc.Protocol;
 
 namespace OpenTabletDriver.UX
 {
@@ -30,26 +28,6 @@ namespace OpenTabletDriver.UX
                 dialog.ShowModal(Application.Instance.MainForm);
                 MessageBoxActive = false;
             });
-        }
-
-        public static void ShowMessageBox(this CommonErrorData errorData)
-        {
-            string message = errorData.Message + Environment.NewLine + errorData.StackTrace;
-            Log.Write(
-                errorData.TypeName ?? "<unknown>",
-                message,
-                LogLevel.Error
-            );
-            if (MessageBoxActive)
-                return;
-            MessageBoxActive = true;
-            MessageBox.Show(
-                message,
-                errorData.TypeName,
-                MessageBoxButtons.OK,
-                MessageBoxType.Error
-            );
-            MessageBoxActive = false;
         }
 
         public static BindableBinding<TControl, bool> GetEnabledBinding<TControl>(this TControl control) where TControl : Control

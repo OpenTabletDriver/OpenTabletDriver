@@ -1,31 +1,29 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using Newtonsoft.Json;
+using System.Linq;
+using System.Text.Json.Serialization;
 
 namespace OpenTabletDriver.Plugin.Tablet
 {
     /// <summary>
     /// Specifications and identifiers for a full tablet configuration
     /// </summary>
-    public class TabletConfiguration
+    public class TabletConfiguration : IJsonOnDeserialized
     {
         /// <summary>
         /// The tablet's name.
         /// </summary>
-        [Required(ErrorMessage = $"Tablet {nameof(Name)} is required")]
         public required string Name { set; get; } = string.Empty;
 
         /// <summary>
         /// The tablet's specifications.
         /// </summary>
-        [Required(ErrorMessage = $"Tablet {nameof(Specifications)} is required")]
         public required TabletSpecifications Specifications { set; get; }
 
         /// <summary>
         /// The digitizer device identifier.
         /// </summary>
-        [Required(ErrorMessage = $"Tablet {nameof(DigitizerIdentifiers)} are required")]
         [MinLength(1, ErrorMessage = "Requires at least 1 identifier")]
         public required List<DeviceIdentifier> DigitizerIdentifiers { set; get; }
 
@@ -54,7 +52,7 @@ namespace OpenTabletDriver.Plugin.Tablet
 
         // hack which allows us to deserialize the object for backwards compatibility, but not emit it in serialization
 #pragma warning disable CS0618 // Type or member is obsolete
-        [JsonProperty(nameof(AuxilaryDeviceIdentifiers))]
+        [JsonPropertyName(nameof(AuxilaryDeviceIdentifiers))]
         private List<DeviceIdentifier>? AuxilaryDeviceIdentifiers2
         {
             set => AuxilaryDeviceIdentifiers = value;
@@ -64,6 +62,16 @@ namespace OpenTabletDriver.Plugin.Tablet
         public bool HasLegacyProperties()
         {
             return _auxilaryDeviceIdentifiers is { Count: > 0 };
+        }
+
+        #endregion
+
+        #region Implementation of IJsonOnDeserialized
+
+        /// <inheritdoc />
+        public void OnDeserialized()
+        {
+            Attributes = Attributes?.ToDictionary(x => string.Intern(x.Key), x => string.Intern(x.Value));
         }
 
         #endregion

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using OpenTabletDriver.Configurations;
 using OpenTabletDriver.Plugin;
 using OpenTabletDriver.Plugin.Components;
@@ -29,8 +30,24 @@ namespace OpenTabletDriver.Desktop
                         ? $"{files.Count} configurations exist in '{AppInfo.Current.ConfigurationDirectory}'. Built-in configurations may be overridden if the Name matches exactly."
                         : $"Configuration overrides specified as '{AppInfo.Current.ConfigurationDirectory}' but folder is empty.");
 
-                jsonConfigurations = files.Select(path => Serialization.Deserialize<TabletConfiguration>(File.OpenRead(path))).Where(x => x != null)
-                    .Select(jsonConfig => (ConfigurationSource.File, jsonConfig))!;
+                jsonConfigurations = files.Select(path =>
+                {
+                    try
+                    {
+                        using var file = File.OpenRead(path);
+                        return (ConfigurationSource.File,
+                            JsonSerializer.Deserialize(file,
+                                DeviceConfigurationSourceGenerationContext.Default.TabletConfiguration));
+                    }
+                    catch (Exception e)
+                    {
+                        Log.Exception(e);
+                    }
+
+                    Log.Write(nameof(DesktopDeviceConfigurationProvider), $"Unable to deserialize file {path}",
+                        LogLevel.Warning);
+                    return (ConfigurationSource.File, null);
+                }).Where(x => x.Item2 != null)!;
             }
 
             return _inAssemblyConfigurationProvider.TabletConfigurations

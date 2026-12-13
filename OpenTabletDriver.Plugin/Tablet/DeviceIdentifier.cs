@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Text.Json.Serialization;
 
 namespace OpenTabletDriver.Plugin.Tablet
 {
-    public class DeviceIdentifier
+    public class DeviceIdentifier : IJsonOnDeserialized
     {
         /// <summary>
         /// The Vendor ID of the device.
@@ -66,5 +68,17 @@ namespace OpenTabletDriver.Plugin.Tablet
         /// Arbitrary devices attributes
         /// </summary>
         public Dictionary<string, string>? Attributes { set; get; }
+
+        // intern some strings to reduce permanent memory usage
+        #region Implementation of IJsonOnDeserialized
+
+        /// <inheritdoc />
+        public void OnDeserialized()
+        {
+            ReportParser = string.Intern(ReportParser);
+            Attributes = Attributes?.ToDictionary(x => string.Intern(x.Key), x => string.Intern(x.Value));
+        }
+
+        #endregion
     }
 }

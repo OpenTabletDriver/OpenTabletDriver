@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using OpenTabletDriver.Desktop;
+using OpenTabletDriver.Desktop.Contracts;
 using OpenTabletDriver.Desktop.RPC;
 using OpenTabletDriver.Plugin;
 using OpenTabletDriver.Plugin.Components;
@@ -133,9 +134,9 @@ namespace OpenTabletDriver.Daemon
             }
         }
 
-        private static RpcHost<DriverDaemon> GetRpcHost()
+        private static RpcHost<DriverDaemon, IDriverDaemon> GetRpcHost()
         {
-            var host = new RpcHost<DriverDaemon>("OpenTabletDriver.Daemon");
+            var host = new RpcHost<DriverDaemon, IDriverDaemon>("OpenTabletDriver.Daemon");
             host.ConnectionStateChanged += (sender, state) =>
                 Log.Write("IPC", $"{(state ? "Connected to" : "Disconnected from")} a client.", LogLevel.Debug);
             return host;

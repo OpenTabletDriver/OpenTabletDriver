@@ -17,7 +17,7 @@
     "Wheels": [
       {
         "AbsoluteWheelMax": 11,
-        "AngleOfZeroReading": 90.0,
+        "AngleOfZeroReading": 90,
         "ButtonCount": 1
       }
     ]

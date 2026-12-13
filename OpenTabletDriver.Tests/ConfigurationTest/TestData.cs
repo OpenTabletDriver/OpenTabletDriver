@@ -8,10 +8,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Schema;
 using Newtonsoft.Json.Schema.Generation;
-using OpenTabletDriver.Desktop;
 using OpenTabletDriver.Plugin.Components;
 using OpenTabletDriver.Plugin.Tablet;
 using Xunit;
+using JsonSerializer = System.Text.Json.JsonSerializer;
 
 namespace OpenTabletDriver.Tests.ConfigurationTest
 {
@@ -28,7 +28,7 @@ namespace OpenTabletDriver.Tests.ConfigurationTest
                 FileInfo configFileInfo = new FileInfo(configFile);
                 var ttc = new TestTabletConfiguration
                 {
-                    Configuration = new Lazy<TabletConfiguration>(() => Deserialize(configFileInfo)),
+                    Configuration = new Lazy<TabletConfiguration>(() => Deserialize(configFile)),
                     File = configFileInfo,
                     FileContents = new Lazy<string>(() => configFileInfo.OpenText().ReadToEnd())
                 };
@@ -130,9 +130,13 @@ namespace OpenTabletDriver.Tests.ConfigurationTest
         private static string GetConfigDir([CallerFilePath] string sourceFilePath = "") =>
             Path.GetFullPath(Path.Join(sourceFilePath, "../../../OpenTabletDriver.Configurations/Configurations"));
 
-        private static TabletConfiguration Deserialize(FileInfo configFileInfo) =>
-            Serialization.Deserialize<TabletConfiguration>(configFileInfo) ??
-            throw new InvalidOperationException($"Invalid file {configFileInfo}");
+        private static TabletConfiguration Deserialize(string configFilePath)
+        {
+            using var stream = File.OpenRead(configFilePath);
+            return JsonSerializer.Deserialize<TabletConfiguration>(stream,
+                       Configurations.DeviceConfigurationSourceGenerationContext.Default.TabletConfiguration)
+                   ?? throw new InvalidOperationException($"Invalid file {configFilePath}");
+        }
 
         [GeneratedRegex(@"^OpenTabletDriver\.Tablet\..*$", RegexOptions.Compiled)]
         public static partial Regex AvaloniaReportParserPathRegex();

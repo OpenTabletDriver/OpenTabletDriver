@@ -1,6 +1,5 @@
 using System;
-using System.ComponentModel.DataAnnotations;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 
 namespace OpenTabletDriver.Plugin.Tablet
 {
@@ -9,8 +8,7 @@ namespace OpenTabletDriver.Plugin.Tablet
         /// <summary>
         /// The maximum pressure that the pen supports.
         /// </summary>
-        [Required(ErrorMessage = $"Pen {nameof(MaxPressure)} must be defined")]
-        public uint MaxPressure { set; get; }
+        public required uint MaxPressure { get; set; }
 
         /// <summary>
         /// The minimum rotation that the pen supports.
@@ -25,8 +23,7 @@ namespace OpenTabletDriver.Plugin.Tablet
         /// <summary>
         /// Specifications for the pen buttons.
         /// </summary>
-        [Required(ErrorMessage = $"{nameof(ButtonCount)} must be defined")]
-        public uint ButtonCount { set; get; }
+        public required uint ButtonCount { get; set; }
 
         private bool _legacyButtonsHaveBeenSet;
 
@@ -42,9 +39,10 @@ namespace OpenTabletDriver.Plugin.Tablet
             get => new() { ButtonCount = ButtonCount };
         }
 
+        // TODO: test that this still works on STJ
         // hack which allows us to deserialize the object for backwards compatibility, but not emit it in serialization
 #pragma warning disable CS0618 // Type or member is obsolete
-        [JsonProperty(nameof(Buttons))]
+        [JsonPropertyName(nameof(Buttons))]
         private ButtonSpecifications Buttons2
         {
             set => Buttons = value;

@@ -1,8 +1,9 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using OpenTabletDriver.Plugin;
 using OpenTabletDriver.Plugin.Attributes;
 
@@ -11,6 +12,13 @@ namespace OpenTabletDriver.Desktop.Reflection
     public class PluginSetting
     {
         [JsonConstructor, SetsRequiredMembers]
+        public PluginSetting(string property, JsonNode? value)
+        {
+            Property = property;
+            Value = value;
+        }
+
+        [SetsRequiredMembers]
         public PluginSetting(string property, object? value)
         {
             Property = property;
@@ -23,28 +31,26 @@ namespace OpenTabletDriver.Desktop.Reflection
         {
         }
 
-        [JsonProperty]
-        public required string Property { set; get; }
+        public required string Property { get; init; }
 
-        [JsonProperty]
-        public JToken? Value { set; get; }
+        public JsonNode? Value { get; private set; }
 
         [JsonIgnore]
-        public bool HasValue => Value != null && Value.Type != JTokenType.Null;
+        public bool HasValue => Value != null;
 
         public void SetValue(object? value)
         {
-            Value = value == null ? null : JToken.FromObject(value);
+            Value = JsonSerializer.SerializeToNode(value);
         }
 
         public T? GetValue<T>()
         {
-            return Value == null ? default(T) : Value.Type != JTokenType.Null ? Value.ToObject<T>() : default(T);
+            return Value == null ? default : Value.Deserialize<T>();
         }
 
         public object? GetValue(Type asType)
         {
-            return Value == null ? default : Value.Type != JTokenType.Null ? Value.ToObject(asType) : default;
+            return Value?.Deserialize(asType);
         }
 
         public T? GetValueOrDefault<T>(PropertyInfo property)

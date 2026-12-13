@@ -2,7 +2,8 @@ using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Reflection;
-using Newtonsoft.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using OpenTabletDriver.Plugin;
 using OpenTabletDriver.Plugin.Attributes;
 using OpenTabletDriver.Plugin.DependencyInjection;
@@ -201,7 +202,7 @@ namespace OpenTabletDriver.Desktop.Reflection
 
         public PluginSettingStore? Clone()
         {
-            return JsonConvert.DeserializeObject<PluginSettingStore>(JsonConvert.SerializeObject(this));
+            return JsonSerializer.Deserialize<PluginSettingStore>(JsonSerializer.Serialize(this));
         }
     }
 }

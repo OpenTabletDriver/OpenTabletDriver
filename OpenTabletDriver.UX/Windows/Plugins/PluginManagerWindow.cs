@@ -1,17 +1,15 @@
 using System;
-using System.Diagnostics;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
 using Eto.Drawing;
 using Eto.Forms;
+using Nerdbank.JsonRpc;
 using OpenTabletDriver.Desktop;
 using OpenTabletDriver.Desktop.Interop;
 using OpenTabletDriver.Desktop.Reflection;
 using OpenTabletDriver.Desktop.Reflection.Metadata;
 using OpenTabletDriver.UX.Dialogs;
-using StreamJsonRpc;
-using StreamJsonRpc.Protocol;
 using static OpenTabletDriver.UX.Controls.Generic.Reflection.Extensions;
 
 namespace OpenTabletDriver.UX.Windows.Plugins
@@ -107,12 +105,10 @@ namespace OpenTabletDriver.UX.Windows.Plugins
             }
             catch (RemoteInvocationException ex)
             {
-                var data = ex.DeserializedErrorData as CommonErrorData;
-                Debug.Assert(data != null, $"Deserialized error data was not {nameof(CommonErrorData)}");
-                if (data.TypeName == typeof(CryptographicException).FullName)
+                if (ex.RemoteException?.TypeName == typeof(CryptographicException).FullName)
                 {
                     MessageBox.Show(
-                        data.Message + Environment.NewLine + "Report this incident to the developers!",
+                        ex.RemoteException?.Message + Environment.NewLine + "Report this incident to the developers!",
                         "Cryptographic Verification Error",
                         MessageBoxButtons.OK,
                         MessageBoxType.Error
@@ -120,7 +116,7 @@ namespace OpenTabletDriver.UX.Windows.Plugins
                 }
                 else
                 {
-                    data.ShowMessageBox();
+                    ex.ShowMessageBox();
                 }
                 return false;
             }

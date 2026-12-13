@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using Newtonsoft.Json;
 
 namespace OpenTabletDriver.Plugin.Devices
 {
@@ -43,19 +42,14 @@ namespace OpenTabletDriver.Plugin.Devices
 
         public IDictionary<string, string> DeviceAttributes { get; set; }
 
-        [JsonProperty(nameof(Manufacturer))]
         public string? Manufacturer { get; set; }
 
-        [JsonProperty(nameof(ProductName))]
         public string? ProductName { get; set; }
 
-        [JsonProperty(nameof(SerialNumber))]
         public string? SerialNumber { get; set; }
 
-        [JsonProperty(nameof(FriendlyName))]
         public string? FriendlyName { get; set; }
 
-        [JsonProperty(nameof(DevicePath))]
         public required string DevicePath { get; set; }
 
         /// <returns>A 2-line string consisting of important device distinctions</returns>

@@ -1,22 +1,30 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Channels;
 using System.Threading.Tasks;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using OpenTabletDriver.Plugin.Logging;
 using SysDirectory = System.IO.Directory;
 
 namespace OpenTabletDriver.Daemon
 {
+    /// <summary>
+    /// Dedicated internal JSON serializer context for non-indented LogMessages.
+    /// </summary>
+    [JsonSerializable(typeof(LogMessage))]
+    // ReSharper disable once ClassNeverInstantiated.Global
+    internal partial class LogMessageSerializerContext : JsonSerializerContext;
+
+    /// <summary>
+    /// JSONL file for <see cref="LogMessage"/>.
+    /// </summary>
     public sealed class LogFile : IDisposable
     {
         private const int MAX_LOG_FILES = 20;
         private readonly string _fileName;
-        private readonly FileStream _stream;
-        private readonly StreamWriter _writer;
         private readonly Channel<LogMessage> _channel = Channel.CreateUnbounded<LogMessage>();
         private readonly CancellationTokenSource _cts = new CancellationTokenSource();
         private bool _disposed;
@@ -36,26 +44,25 @@ namespace OpenTabletDriver.Daemon
                 i = (i + 1) ?? 1;
 
             _fileName = logFile;
-            _stream = File.Open(_fileName, FileMode.CreateNew, FileAccess.Write, FileShare.ReadWrite);
-            _writer = new StreamWriter(_stream);
 
             Task.Factory.StartNew(async () =>
             {
                 var token = _cts.Token;
-                var writer = _writer;
-                await writer.WriteLineAsync("[");
+                await using var writer = File.Open(_fileName, FileMode.CreateNew, FileAccess.Write, FileShare.ReadWrite);
+
+                // replicate JSONL
                 await foreach (var logMessage in _channel.Reader.ReadAllAsync(token))
                 {
-                    if (token.IsCancellationRequested)
-                        break;
-
-                    var log = JsonConvert.SerializeObject(logMessage, Formatting.Indented) + ",";
-                    await writer.WriteLineAsync(log);
-                    await writer.FlushAsync();
+                    await JsonSerializer.SerializeAsync(writer, logMessage, LogMessageSerializerContext.Default.LogMessage, token);
+                    // despite Async options being available for the below methods,
+                    //     we are intentionally synchronous to ensure we write this iteration to completion
+                    writer.Write(NewLine);
+                    writer.Flush();
                 }
-                await writer.WriteLineAsync("]");
             }, _cts.Token, TaskCreationOptions.LongRunning, TaskScheduler.Default);
         }
+
+        private static ReadOnlySpan<byte> NewLine => [(byte)'\n'];
 
         public void Write(LogMessage message)
         {
@@ -66,25 +73,22 @@ namespace OpenTabletDriver.Daemon
         {
             using var file = File.Open(_fileName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
             using var reader = new StreamReader(file);
-            using var jsonReader = new JsonTextReader(reader);
 
-            while (jsonReader.Read())
+            while (reader.ReadLine() is { } line)
             {
-                if (jsonReader.TokenType == JsonToken.StartObject)
-                {
-                    LogMessage? logMessage = null;
-                    try
-                    {
-                        logMessage = JsonConvert.DeserializeObject<LogMessage>(JObject.Load(jsonReader).ToString());
-                    }
-                    catch
-                    {
-                        // ignored
-                    }
+                LogMessage? logMessage = null;
 
-                    if (logMessage != null)
-                        yield return logMessage;
+                try
+                {
+                    logMessage = JsonSerializer.Deserialize<LogMessage>(line, LogMessageSerializerContext.Default.LogMessage);
                 }
+                catch
+                {
+                    // ignored
+                }
+
+                if (logMessage != null)
+                    yield return logMessage;
             }
         }
 
@@ -93,7 +97,7 @@ namespace OpenTabletDriver.Daemon
             var fileName = date.ToUniversalTime().ToString("u").Replace(":", "_");
             if (index.HasValue)
                 fileName += $"-{index.Value}";
-            fileName += ".log.json";
+            fileName += ".log.jsonl";
             return Path.Combine(directory, fileName);
         }
 
@@ -127,10 +131,7 @@ namespace OpenTabletDriver.Daemon
                 return;
 
             _cts.Cancel();
-            _writer.Flush();
             _cts.Dispose();
-            _writer.Dispose();
-            _stream.Dispose();
 
             _disposed = true;
         }
