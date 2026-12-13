@@ -2,14 +2,15 @@ using System;
 using System.IO.Pipes;
 using System.Threading;
 using System.Threading.Tasks;
+using Nerdbank.JsonRpc;
+using Nerdbank.Streams;
 using OpenTabletDriver.Plugin;
-using StreamJsonRpc;
+using PolyType;
 
 namespace OpenTabletDriver.Desktop.RPC
 {
-    // Advice: Do not touch this class unless you've read https://microsoft.github.io/vs-streamjsonrpc/docs/getting-started.html
-    public class RpcHost<T>(string pipeName)
-        where T : class
+    public class RpcHost<T, TInterface>(string pipeName)
+        where T : class, TInterface where TInterface : IShapeable<TInterface>
     {
         public event EventHandler<bool>? ConnectionStateChanged;
 
@@ -39,15 +40,12 @@ namespace OpenTabletDriver.Desktop.RPC
 
             try
             {
-                using var eh = RPC.Helpers.GetFormatter();
-                LengthHeaderMessageHandler messageHandler = new(stream, stream, eh);
-                using var rpc = new JsonRpc(messageHandler, host);
-
-                // Increase exception fidelity
-                rpc.ExceptionStrategy = ExceptionProcessing.ISerializable;
+                var channel = new JsonRpcMessagePackChannel(stream.UsePipe(cancellationToken: ct), Helpers.DefaultSerializer);
+                using var rpc = new JsonRpc(channel);
+                rpc.AddRpcTarget<TInterface>(host);
 
                 ConnectionStateChanged?.Invoke(this, true);
-                rpc.StartListening();
+                rpc.Start();
 
                 // Wait for completion or cancellation token
                 await rpc.Completion.WaitAsync(ct).ConfigureAwait(false);

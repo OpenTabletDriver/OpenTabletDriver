@@ -10,9 +10,9 @@
 
   <ItemGroup Label="NuGet Packages">
     <PackageReference Include="JetBrains.Annotations" Version="2026.2.0" />
+    <PackageReference Include="Nerdbank.JsonRpc" Version="0.2.94-alpha" />
     <PackageReference Include="Octokit" Version="14.0.0" />
     <PackageReference Include="SharpZipLib" Version="1.4.2" />
-    <PackageReference Include="StreamJsonRpc" Version="2.26.150" />
     <PackageReference Include="System.CommandLine" Version="2.0.1" />
     <PackageReference Include="WaylandNET" Version="0.2.0" />
   </ItemGroup>

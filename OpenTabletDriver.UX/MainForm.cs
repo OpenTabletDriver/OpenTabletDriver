@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Eto.Drawing;
 using Eto.Forms;
+using Nerdbank.JsonRpc;
 using OpenTabletDriver.Desktop;
 using OpenTabletDriver.Desktop.Interop;
 using OpenTabletDriver.Interop;
@@ -636,7 +637,7 @@ namespace OpenTabletDriver.UX
                 if (save)
                     await App.Driver.Instance.SaveSettings();
             }
-            catch (StreamJsonRpc.RemoteInvocationException riex)
+            catch (RemoteInvocationException riex)
             {
                 if (riex.InnerException is not null)
                     throw new AggregateException(_invalidSettingsException, riex.InnerException);
