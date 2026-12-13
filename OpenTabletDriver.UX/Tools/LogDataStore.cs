@@ -12,13 +12,17 @@ namespace OpenTabletDriver.UX.Tools
     {
         public LogDataStore(IEnumerable<LogMessage> currentMessages)
         {
-            messages = new Queue<LogMessage>(currentMessages.TakeLast(MAX_NUM_MESSAGES));
+            foreach (var message in currentMessages)
+            {
+                EnqueueMessage(message);
+            }
             filteredMessages = new Queue<LogMessage>(GetFilteredMessages());
         }
 
         private const int MAX_NUM_MESSAGES = 250;
 
-        private readonly Queue<LogMessage> messages;
+        private readonly LinkedList<LogMessage> messages = new();
+        private readonly Dictionary<LogLevel, Queue<LinkedListNode<LogMessage>>> levelNodes = new();
         private Queue<LogMessage> filteredMessages;
 
         private LogLevel filter = LogLevel.Info;
@@ -41,9 +45,7 @@ namespace OpenTabletDriver.UX.Tools
 
         public void Add(LogMessage message)
         {
-            this.messages.Enqueue(message);
-            while (messages.Count > MAX_NUM_MESSAGES)
-                messages.TryDequeue(out _);
+            EnqueueMessage(message);
 
             if (message.Level >= this.Filter)
             {
@@ -53,6 +55,20 @@ namespace OpenTabletDriver.UX.Tools
 
                 OnCollectionChanged(NotifyCollectionChangedAction.Add, message);
             }
+        }
+
+        private void EnqueueMessage(LogMessage message)
+        {
+            var node = this.messages.AddLast(message);
+            if (!this.levelNodes.TryGetValue(message.Level, out var nodes))
+            {
+                nodes = new Queue<LinkedListNode<LogMessage>>();
+                this.levelNodes[message.Level] = nodes;
+            }
+            nodes.Enqueue(node);
+
+            while (nodes.Count > MAX_NUM_MESSAGES)
+                this.messages.Remove(nodes.Dequeue());
         }
 
         private void OnCollectionChanged(NotifyCollectionChangedAction action = NotifyCollectionChangedAction.Reset)
@@ -69,9 +85,9 @@ namespace OpenTabletDriver.UX.Tools
 
         private IEnumerable<LogMessage> GetFilteredMessages()
         {
-            return from message in this.messages
-                   where message.Level >= Filter
-                   select message;
+            return (from message in this.messages
+                    where message.Level >= Filter
+                    select message).TakeLast(MAX_NUM_MESSAGES);
         }
 
         IEnumerator<LogMessage> IEnumerable<LogMessage>.GetEnumerator()
@@ -87,6 +103,7 @@ namespace OpenTabletDriver.UX.Tools
         void ICollection<LogMessage>.Clear()
         {
             this.messages.Clear();
+            this.levelNodes.Clear();
             this.filteredMessages.Clear();
         }
 
