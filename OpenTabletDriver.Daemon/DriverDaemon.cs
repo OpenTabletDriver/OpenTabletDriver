@@ -747,7 +747,7 @@ namespace OpenTabletDriver.Daemon
             {
                 Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.High;
 
-                if (OperatingSystem.IsWindowsVersionAtLeast(11))
+                if (Environment.OSVersion.Version.Build >= 22000) // Windows 11
                 {
                     unsafe
                     {
