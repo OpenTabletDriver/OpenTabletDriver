@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Linq;
 using System.Text.Json.Serialization;
 
 namespace OpenTabletDriver.Plugin.Tablet
@@ -8,7 +9,7 @@ namespace OpenTabletDriver.Plugin.Tablet
     /// <summary>
     /// Specifications and identifiers for a full tablet configuration
     /// </summary>
-    public class TabletConfiguration
+    public class TabletConfiguration : IJsonOnDeserialized
     {
         /// <summary>
         /// The tablet's name.
@@ -61,6 +62,16 @@ namespace OpenTabletDriver.Plugin.Tablet
         public bool HasLegacyProperties()
         {
             return _auxilaryDeviceIdentifiers is { Count: > 0 };
+        }
+
+        #endregion
+
+        #region Implementation of IJsonOnDeserialized
+
+        /// <inheritdoc />
+        public void OnDeserialized()
+        {
+            Attributes = Attributes?.ToDictionary(x => string.Intern(x.Key), x => string.Intern(x.Value));
         }
 
         #endregion
