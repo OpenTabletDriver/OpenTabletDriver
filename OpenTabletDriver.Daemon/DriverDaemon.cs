@@ -762,6 +762,10 @@ namespace OpenTabletDriver.Daemon
                         {
                             Log.Write("Platform", "Failed to allow management of timer resolution, asynchronous filters may have lower timing resolution when OTD is minimized.", LogLevel.Error);
                         }
+                        else
+                        {
+                            Log.Debug("Platform", "Successfully initialized high resolution timers.");
+                        }
                     }
                 }
             }
