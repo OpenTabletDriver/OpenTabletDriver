@@ -19,7 +19,7 @@ namespace OpenTabletDriver.UX.Windows.Plugins
             ItemTextBinding = Binding.Property<PluginMetadata, string>(m => m.Installed ? $"✓ {m.Name}" : m.Name);
 
             Refresh();
-            AppInfo.PluginManager.AssembliesChanged += (sender, e) => Refresh();
+            AppInfo.PluginManager.AssembliesChanged += (sender, e) => RefreshLocal();
         }
 
         public static PluginMetadataCollection? Repository { private set; get; }
@@ -37,18 +37,36 @@ namespace OpenTabletDriver.UX.Windows.Plugins
             this.Enabled = true;
         });
 
+        internal void RefreshLocal()
+        {
+            if (Repository is not null)
+                SetRepository(Repository);
+            else
+                Refresh();
+        }
+
         public void SetRepository(PluginMetadataCollection repository) => Application.Instance.AsyncInvoke(() =>
         {
             Repository = repository;
 
             var selected = this.SelectedItem;
 
-            var local = from ctx in AppInfo.PluginManager.GetLoadedPlugins()
-                        orderby ctx.FriendlyName
-                        select ctx.GetMetadata();
+            var local = (from ctx in AppInfo.PluginManager.GetLoadedPlugins()
+                         orderby ctx.FriendlyName
+                         select ctx.GetMetadata()).ToList();
 
-            var remote = from meta in Repository
-                         where meta.IsSupportedBy(AppVersion)
+            this.DataStore = BuildDisplayList(Repository, local, AppVersion);
+
+            SelectFirstOrDefault(p => PluginMetadata.Match(p, selected));
+        });
+
+        internal static List<PluginMetadata> BuildDisplayList(
+            PluginMetadataCollection repository,
+            IReadOnlyCollection<PluginMetadata> local,
+            Version appVersion)
+        {
+            var remote = from meta in repository
+                         where meta.IsSupportedBy(appVersion)
                          where !local.Any(m => PluginMetadata.Match(m, meta))
                          select meta;
 
@@ -62,10 +80,8 @@ namespace OpenTabletDriver.UX.Windows.Plugins
                         orderby local.Any(m => PluginMetadata.Match(m, meta)) descending
                         select meta;
 
-            this.DataStore = query.ToList();
-
-            SelectFirstOrDefault(p => PluginMetadata.Match(p, selected));
-        });
+            return query.ToList();
+        }
 
         public void SelectFirstOrDefault(Func<PluginMetadata, bool> predicate)
         {

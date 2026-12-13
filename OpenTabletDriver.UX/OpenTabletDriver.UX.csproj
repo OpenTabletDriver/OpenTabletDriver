@@ -17,8 +17,12 @@
     <PackageReference Include="JetBrains.Annotations" Version="2026.2.0" />
   </ItemGroup>
   
-  <ItemGroup Label="Project References">
+  <ItemGroup>
     <ProjectReference Include="..\OpenTabletDriver.Desktop\OpenTabletDriver.Desktop.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="OpenTabletDriver.Tests" />
   </ItemGroup>
   
 </Project>

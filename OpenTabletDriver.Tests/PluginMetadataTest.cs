@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using OpenTabletDriver.Desktop.Reflection.Metadata;
+using OpenTabletDriver.UX.Windows.Plugins;
 using Xunit;
 
 namespace OpenTabletDriver.Tests
@@ -38,6 +41,48 @@ namespace OpenTabletDriver.Tests
             var supportStatus = pluginMetaData.IsSupportedBy(driverVersion);
 
             Assert.Equal(expectedSupport, supportStatus);
+        }
+
+        [Fact]
+        public void BuildDisplayList_UsesSuppliedRepositoryWithoutReplacingInstalledPlugin()
+        {
+            var localInstalled = new PluginMetadata
+            {
+                Name = "Enhanced Output Modes",
+                Owner = "OpenTabletDriver",
+                PluginVersion = new Version("0.8.0.0"),
+                SupportedDriverVersion = new Version("0.6.0.0"),
+                Installed = true
+            };
+
+            var alternateRepoEntry = new PluginMetadata
+            {
+                Name = "Enhanced Output Modes",
+                Owner = "OpenTabletDriver",
+                PluginVersion = new Version("0.8.0.0"),
+                SupportedDriverVersion = new Version("0.6.0.0")
+            };
+
+            var otherRemote = new PluginMetadata
+            {
+                Name = "Other Plugin",
+                Owner = "OpenTabletDriver",
+                PluginVersion = new Version("1.0.0.0"),
+                SupportedDriverVersion = new Version("0.6.0.0")
+            };
+
+            var alternateRepo = PluginMetadataCollection.Empty;
+            alternateRepo.Add(alternateRepoEntry);
+            alternateRepo.Add(otherRemote);
+
+            var result = PluginMetadataList.BuildDisplayList(
+                alternateRepo,
+                new List<PluginMetadata> { localInstalled },
+                new Version("0.6.8.1"));
+
+            Assert.Equal(2, result.Count);
+            Assert.Same(localInstalled, result[0]);
+            Assert.Same(otherRemote, result[1]);
         }
     }
 }
