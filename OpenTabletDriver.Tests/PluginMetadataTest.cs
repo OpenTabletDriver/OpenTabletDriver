@@ -1,5 +1,7 @@
 using System;
+using System.Linq;
 using OpenTabletDriver.Desktop.Reflection.Metadata;
+using OpenTabletDriver.UX.Windows.Plugins;
 using Xunit;
 
 namespace OpenTabletDriver.Tests
@@ -38,6 +40,54 @@ namespace OpenTabletDriver.Tests
             var supportStatus = pluginMetaData.IsSupportedBy(driverVersion);
 
             Assert.Equal(expectedSupport, supportStatus);
+        }
+
+        [Fact]
+        public void GetRepoMetadataForPlugin_ExcludesIncompatibleDriverVersions_AndPrefersNewestSupportedDriverVersion()
+        {
+            var local = new PluginMetadata
+            {
+                Name = "Enhanced Output Modes",
+                Owner = "OpenTabletDriver",
+                PluginVersion = new Version("0.9.0.0"),
+                SupportedDriverVersion = new Version("0.6.0.0")
+            };
+
+            var legacyIncompatible = new PluginMetadata
+            {
+                Name = "Enhanced Output Modes",
+                Owner = "OpenTabletDriver",
+                PluginVersion = new Version("1.0.0.0"),
+                SupportedDriverVersion = new Version("0.5.3.3"),
+                MaxSupportedDriverVersion = null
+            };
+
+            var olderCompatible = new PluginMetadata
+            {
+                Name = "Enhanced Output Modes",
+                Owner = "OpenTabletDriver",
+                PluginVersion = new Version("1.0.0.0"),
+                SupportedDriverVersion = new Version("0.6.0.0"),
+                MaxSupportedDriverVersion = null
+            };
+
+            var newerCompatible = new PluginMetadata
+            {
+                Name = "Enhanced Output Modes",
+                Owner = "OpenTabletDriver",
+                PluginVersion = new Version("1.0.0.0"),
+                SupportedDriverVersion = new Version("0.6.5.0"),
+                MaxSupportedDriverVersion = null
+            };
+
+            var repo = PluginMetadataCollection.Empty;
+            repo.Add(legacyIncompatible);
+            repo.Add(olderCompatible);
+            repo.Add(newerCompatible);
+            var results = MetadataViewer.GetRepoMetadataForPlugin(repo, local, new Version("0.6.8.1")).ToList();
+
+            Assert.DoesNotContain(legacyIncompatible, results);
+            Assert.Equal(newerCompatible, results.First());
         }
     }
 }

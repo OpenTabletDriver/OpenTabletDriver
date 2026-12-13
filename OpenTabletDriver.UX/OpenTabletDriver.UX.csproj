@@ -20,5 +20,9 @@
   <ItemGroup Label="Project References">
     <ProjectReference Include="..\OpenTabletDriver.Desktop\OpenTabletDriver.Desktop.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="OpenTabletDriver.Tests" />
+  </ItemGroup>
   
 </Project>
