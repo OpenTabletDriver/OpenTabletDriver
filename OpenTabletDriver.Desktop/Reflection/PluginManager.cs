@@ -90,14 +90,12 @@ namespace OpenTabletDriver.Desktop.Reflection
         /// </summary>
         /// <typeparam name="T">The type implemented by the plugin</typeparam>
         /// <returns>A collection of <see cref="TypeInfo"/></returns>
-        public virtual IReadOnlyCollection<TypeInfo> GetChildTypes<T>()
+        public virtual IEnumerable<TypeInfo> GetChildTypes<T>()
         {
-            var children = from type in PluginTypes
-                           where typeof(T).IsAssignableFrom(type)
-                           where !IsPluginIgnored(type)
-                           select type;
-
-            return children.ToArray();
+            return from type in PluginTypes
+                   where typeof(T).IsAssignableFrom(type)
+                   where !IsPluginIgnored(type)
+                   select type;
         }
 
         /// <summary>
