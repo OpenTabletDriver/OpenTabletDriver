@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using Newtonsoft.Json;
 using OpenTabletDriver.Desktop.Binding;
 using OpenTabletDriver.Desktop.Reflection;
 using OpenTabletDriver.Plugin;
@@ -27,98 +26,84 @@ namespace OpenTabletDriver.Desktop.Profiles
 
         private bool disablePressure, disableTilt, disableRotation, enableDragBindings;
 
-        [JsonProperty(nameof(TipActivationThreshold))]
         public float TipActivationThreshold
         {
             set => this.RaiseAndSetIfChanged(ref this.tP, value);
             get => this.tP;
         }
 
-        [JsonProperty(nameof(TipButton))]
         public PluginSettingStore? TipButton
         {
             set => this.RaiseAndSetIfChanged(ref this.tipButton, value);
             get => this.tipButton;
         }
 
-        [JsonProperty(nameof(EraserActivationThreshold))]
         public float EraserActivationThreshold
         {
             set => this.RaiseAndSetIfChanged(ref this.eP, value);
             get => this.eP;
         }
 
-        [JsonProperty(nameof(EraserButton))]
         public PluginSettingStore? EraserButton
         {
             set => this.RaiseAndSetIfChanged(ref this.eraserButton, value);
             get => this.eraserButton;
         }
 
-        [JsonProperty(nameof(PenButtons))]
         public PluginSettingStoreCollection PenButtons
         {
             set => this.RaiseAndSetIfChanged(ref this.penButtons, value);
             get => this.penButtons;
         }
 
-        [JsonProperty(nameof(AuxButtons))]
         public PluginSettingStoreCollection AuxButtons
         {
             set => this.RaiseAndSetIfChanged(ref this.auxButtons, value);
             get => this.auxButtons;
         }
 
-        [JsonProperty(nameof(MouseButtons))]
         public PluginSettingStoreCollection MouseButtons
         {
             set => this.RaiseAndSetIfChanged(ref this.mouseButtons, value);
             get => this.mouseButtons;
         }
 
-        [JsonProperty(nameof(MouseScrollUp))]
         public PluginSettingStore? MouseScrollUp
         {
             set => this.RaiseAndSetIfChanged(ref this.mouseScrollUp, value);
             get => this.mouseScrollUp;
         }
 
-        [JsonProperty(nameof(MouseScrollDown))]
         public PluginSettingStore? MouseScrollDown
         {
             set => this.RaiseAndSetIfChanged(ref this.mouseScrollDown, value);
             get => this.mouseScrollDown;
         }
 
-        [JsonProperty(nameof(WheelBindings))]
         public List<WheelBindingSettings> WheelBindings
         {
             set => this.RaiseAndSetIfChanged(ref this.wheelBindings, value);
             get => this.wheelBindings;
         }
 
-        [JsonProperty(nameof(DisablePressure))]
         public bool DisablePressure
         {
             set => this.RaiseAndSetIfChanged(ref this.disablePressure, value);
             get => this.disablePressure;
         }
 
-        [JsonProperty(nameof(DisableTilt))]
         public bool DisableTilt
         {
             set => this.RaiseAndSetIfChanged(ref this.disableTilt, value);
             get => this.disableTilt;
         }
 
-        [JsonProperty(nameof(DisableRotation))]
         public bool DisableRotation
         {
             set => this.RaiseAndSetIfChanged(ref this.disableRotation, value);
             get => this.disableRotation;
         }
 
-        [JsonProperty(nameof(EnableDragBindings))]
         public bool EnableDragBindings
         {
             set => this.RaiseAndSetIfChanged(ref this.enableDragBindings, value);

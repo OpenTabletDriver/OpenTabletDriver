@@ -1,6 +1,6 @@
 using System;
 using System.Numerics;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 
 namespace OpenTabletDriver.Desktop.Profiles
 {
@@ -9,28 +9,25 @@ namespace OpenTabletDriver.Desktop.Profiles
         private float xS, yS, relRot;
         private TimeSpan rT;
 
-        [JsonProperty(nameof(XSensitivity))]
         public float XSensitivity
         {
             set => RaiseAndSetIfChanged(ref this.xS, value);
             get => this.xS;
         }
 
-        [JsonProperty(nameof(YSensitivity))]
         public float YSensitivity
         {
             set => RaiseAndSetIfChanged(ref this.yS, value);
             get => this.yS;
         }
 
-        [JsonProperty(nameof(RelativeRotation))]
         public float RelativeRotation
         {
             set => RaiseAndSetIfChanged(ref this.relRot, value);
             get => this.relRot;
         }
 
-        [JsonProperty("RelativeResetDelay")]
+        [JsonPropertyName("RelativeResetDelay")]
         public TimeSpan ResetTime
         {
             set => RaiseAndSetIfChanged(ref this.rT, value);

@@ -21,7 +21,8 @@ namespace OpenTabletDriver.Console
             if (setting == null)
                 return null;
 
-            return $"{{ {setting.Property}: {setting.GetValue(typeof(object))} }}";
+            // TODO: test
+            return $"{{ {setting.Property}: {setting.GetValue<object>()} }}";
         }
 
         public static string? Format(this PluginSettingStore? store)

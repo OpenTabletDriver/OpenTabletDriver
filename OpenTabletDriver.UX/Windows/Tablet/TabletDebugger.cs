@@ -20,6 +20,7 @@ using OpenTabletDriver.Plugin;
 using OpenTabletDriver.Plugin.Tablet;
 using OpenTabletDriver.Plugin.Tablet.Touch;
 using OpenTabletDriver.UX.Controls.Generic;
+using Helpers = OpenTabletDriver.Desktop.Helpers;
 
 namespace OpenTabletDriver.UX.Windows.Tablet
 {

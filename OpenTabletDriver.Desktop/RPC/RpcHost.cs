@@ -39,7 +39,9 @@ namespace OpenTabletDriver.Desktop.RPC
 
             try
             {
-                using var rpc = new JsonRpc(stream, stream, host);
+                using var eh = RPC.Helpers.GetFormatter();
+                LengthHeaderMessageHandler messageHandler = new(stream, stream, eh);
+                using var rpc = new JsonRpc(messageHandler, host);
 
                 // Increase exception fidelity
                 rpc.ExceptionStrategy = ExceptionProcessing.ISerializable;

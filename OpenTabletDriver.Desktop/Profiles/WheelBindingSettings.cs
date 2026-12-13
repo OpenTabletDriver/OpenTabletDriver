@@ -1,4 +1,3 @@
-using Newtonsoft.Json;
 using OpenTabletDriver.Desktop.Reflection;
 
 namespace OpenTabletDriver.Desktop.Profiles
@@ -20,35 +19,30 @@ namespace OpenTabletDriver.Desktop.Profiles
 
         private double? _stepSize;
 
-        [JsonProperty(nameof(WheelButtons))]
         public PluginSettingStoreCollection WheelButtons
         {
             set => RaiseAndSetIfChanged(ref _wheelButtons, value);
             get => _wheelButtons;
         }
 
-        [JsonProperty(nameof(ClockwiseRotation))]
         public PluginSettingStore? ClockwiseRotation
         {
             set => RaiseAndSetIfChanged(ref _clockwiseRotation, value);
             get => _clockwiseRotation;
         }
 
-        [JsonProperty(nameof(ClockwiseActivationThreshold))]
         public float ClockwiseActivationThreshold
         {
             set => RaiseAndSetIfChanged(ref _ct, value);
             get => _ct;
         }
 
-        [JsonProperty(nameof(CounterClockwiseRotation))]
         public PluginSettingStore? CounterClockwiseRotation
         {
             set => RaiseAndSetIfChanged(ref _counterClockwiseRotation, value);
             get => _counterClockwiseRotation;
         }
 
-        [JsonProperty(nameof(CounterClockwiseActivationThreshold))]
         public float CounterClockwiseActivationThreshold
         {
             set => RaiseAndSetIfChanged(ref _cct, value);
@@ -56,7 +50,6 @@ namespace OpenTabletDriver.Desktop.Profiles
         }
 
         // should be instantiated by daemon on load
-        [JsonProperty(nameof(StepSize))]
         public double? StepSize
         {
             set => RaiseAndSetIfChanged(ref _stepSize, value);

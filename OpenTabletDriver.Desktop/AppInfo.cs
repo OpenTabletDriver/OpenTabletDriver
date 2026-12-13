@@ -12,6 +12,7 @@ namespace OpenTabletDriver.Desktop
 {
     using static FileUtilities;
 
+    /// <remarks>Do not instantiate this directly. Instead, use <see cref="Current"/> or <see cref="Contracts.IDriverDaemon.GetApplicationInfo"/>.</remarks>
     public class AppInfo
     {
         /// <summary>
@@ -33,8 +34,6 @@ namespace OpenTabletDriver.Desktop
             backupDirectory,
             trashDirectory,
             recordingDirectory;
-
-        private AppInfo() { }
 
         private static AppInfo? current;
 

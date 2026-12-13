@@ -1,15 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
 using System.Linq;
-using System.Text;
 using System.Text.RegularExpressions;
 using DiffPlex.DiffBuilder;
 using DiffPlex.DiffBuilder.Model;
-using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json.Schema;
+using OpenTabletDriver.Configurations;
 using OpenTabletDriver.Plugin.Tablet;
 using Xunit;
 using Xunit.Abstractions;
@@ -60,25 +58,11 @@ namespace OpenTabletDriver.Tests.ConfigurationTest
         {
             var currentContent = ttc.FileContents.Value;
 
-            var serializer = new JsonSerializer()
-            {
-                NullValueHandling = NullValueHandling.Ignore
-            };
+            var jsonObjToReserialize = System.Text.Json.JsonSerializer.Deserialize<TabletConfiguration>(currentContent, DeviceConfigurationSourceGenerationContext.Default.TabletConfiguration);
+            var expected = System.Text.Json.JsonSerializer.Serialize(jsonObjToReserialize,
+                DeviceConfigurationSourceGenerationContext.Default.TabletConfiguration);
 
-            var sb = new StringBuilder();
-            using var strw = new StringWriter(sb);
-            using var jtw = new JsonTextWriter(strw)
-            {
-                Formatting = Formatting.Indented,
-                Indentation = 2
-            };
-
-            var ourJsonObj = JsonConvert.DeserializeObject<TabletConfiguration>(currentContent);
-            serializer.Serialize(jtw, ourJsonObj);
-            sb.AppendLine();
-            var expected = sb.ToString();
-
-            var diff = InlineDiffBuilder.Diff(currentContent, expected, ignoreWhiteSpace: false);
+            var diff = InlineDiffBuilder.Diff(currentContent, string.Concat(expected, Environment.NewLine), ignoreWhiteSpace: false);
 
             if (diff.HasDifferences)
             {

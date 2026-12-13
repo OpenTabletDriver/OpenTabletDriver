@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text.Json;
 using OpenTabletDriver.Desktop.Reflection.Metadata;
 using OpenTabletDriver.Interop;
 using OpenTabletDriver.Plugin;
@@ -42,7 +43,7 @@ namespace OpenTabletDriver.Desktop.Reflection
             Directory.Refresh();
             if (Directory.Exists && Directory.EnumerateFiles().FirstOrDefault(f => f.Name == "metadata.json") is FileInfo file)
             {
-                var metadata = Serialization.Deserialize<PluginMetadata>(file)
+                var metadata = JsonSerializer.Deserialize(file.OpenRead(), DesktopJsonSerializerContext.Default.PluginMetadata)
                     ?? throw new InvalidOperationException($"Could not deserialize {nameof(PluginMetadata)} for {file.Name}");
 
                 metadata.Installed = true;
