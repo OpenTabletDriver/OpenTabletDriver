@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Linq;
 using System.Text.RegularExpressions;
 
@@ -31,15 +32,15 @@ namespace OpenTabletDriver.SystemDrivers.InfoProviders
             "Veikk",
         ];
 
-        protected override DriverInfo? GetWinDriverInfo()
+        protected override DriverInfo? GetWinDriverInfo(Process[] systemProcesses)
         {
-            var processes = DriverInfo.SystemProcesses
+            Process[] processes = [.. systemProcesses
                 .Where(p => WinProcessNames.Concat(Heuristics)
-                .Any(n => Regex.IsMatch(p.ProcessName, n, RegexOptions.IgnoreCase)) && !OpenTabletDriverRegex().IsMatch(p.ProcessName));
+                    .Any(n => Regex.IsMatch(p.ProcessName, n, RegexOptions.IgnoreCase)) && !OpenTabletDriverRegex().IsMatch(p.ProcessName))];
 
             var falsePositive = processes.Any(p => Exclusions.Any(ex => Regex.IsMatch(p.ProcessName, ex))) ? DriverStatus.Uncertain : 0;
 
-            if (processes.Any())
+            if (processes.Length != 0)
             {
                 return new DriverInfo
                 {
