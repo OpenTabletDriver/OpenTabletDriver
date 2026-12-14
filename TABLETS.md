@@ -269,6 +269,7 @@
 | Wacom PTH-860                      |    Has Quirks     | Wheel reports in reverse direction.
 | Wacom PTU-600U                     |    Has Quirks     | Windows: Requires Zadig's WinUSB to be installed
 | XOPPOX D161                        |    Has Quirks     | Aux buttons are not in order.
+| XOPPOX T505                        |    Has Quirks     | Pen buttons are not reported while the tip is pressed. Pressure is derived from an uncalibrated pen signal, so it is less precise than on most tablets.
 | XP-Pen Artist Ultra 14             |    Has Quirks     | Touch is handled through external OS drivers.
 | XP-Pen Artist Ultra 16             |    Has Quirks     | Touch is handled through external OS drivers.
 | XP-Pen Artist 10S                  |    Has Quirks     | Windows: Requires Zadig's WinUSB to be installed on interface 0
