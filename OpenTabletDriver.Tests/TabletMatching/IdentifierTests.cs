@@ -21,25 +21,28 @@ namespace OpenTabletDriver.Tests.TabletMatching
 
         [Theory]
         [MemberData(nameof(TabletMatching.SingleTabletIdentifiers), MemberType = typeof(TabletMatching))]
-        public void SingleTabletIdentifiers_Only_Single_Config_Match(SingleTabletIdentifier tabletIdentifier)
+        public void SingleTabletIdentifiers_Only_Single_Config_Match(List<SingleTabletIdentifier> tabletIdentifiers)
         {
-            var foundNames = new List<string>();
-
-            var endpoints =
-                tabletIdentifier.DeviceIdentifiers.Select(IDeviceEndpoint (x) =>
-                    new MockedDeviceEndpoint(x, tabletIdentifier.DeviceStrings)).ToArray();
-
-            foreach (var tabletConfig in DeviceConfigurationProvider.TabletConfigurations)
+            foreach (var tabletIdentifier in tabletIdentifiers)
             {
-                // aux untested, unsure if that's a problem
-                var identifiers =
-                    Driver.MatchDevice(tabletConfig, tabletConfig.DigitizerIdentifiers, endpoints, []);
+                var foundNames = new List<string>();
 
-                if (identifiers.Any())
-                    foundNames.Add(tabletConfig.Name);
+                var endpoints =
+                    tabletIdentifier.DeviceIdentifiers.Select(IDeviceEndpoint (x) =>
+                        new MockedDeviceEndpoint(x, tabletIdentifier.DeviceStrings)).ToArray();
+
+                foreach (var tabletConfig in DeviceConfigurationProvider.TabletConfigurations)
+                {
+                    // aux untested, unsure if that's a problem
+                    var identifiers =
+                        Driver.MatchDevice(tabletConfig, tabletConfig.DigitizerIdentifiers, endpoints, []);
+
+                    if (identifiers.Any())
+                        foundNames.Add(tabletConfig.Name);
+                }
+
+                Assert.Single(foundNames);
             }
-
-            Assert.Single(foundNames);
         }
     }
 }
