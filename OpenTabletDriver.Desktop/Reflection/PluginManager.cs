@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
@@ -38,7 +39,7 @@ namespace OpenTabletDriver.Desktop.Reflection
         [MemberNotNull(nameof(pluginTypes))]
         private void ResetPluginTypes() => pluginTypes = [.. _internalTypes];
 
-        public virtual T? ConstructObject<T>(string name, object[]? args = null) where T : class
+        public virtual T? ConstructObject<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.PublicFields | DynamicallyAccessedMemberTypes.PublicConstructors)] T>([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.PublicFields | DynamicallyAccessedMemberTypes.PublicConstructors)] string name, object[]? args = null) where T : class
         {
             args ??= [];
             if (!string.IsNullOrWhiteSpace(name))
@@ -58,7 +59,7 @@ namespace OpenTabletDriver.Desktop.Reflection
                             T obj = (T)constructor.Invoke(args);
 
                             if (obj != null)
-                                Inject(this, obj, type);
+                                Inject(this, obj);
                             return obj;
                         }
                         else
@@ -118,18 +119,12 @@ namespace OpenTabletDriver.Desktop.Reflection
             return null;
         }
 
-        public static void Inject(IServiceProvider serviceProvider, object? obj)
-        {
-            if (obj != null)
-                Inject(serviceProvider, obj, obj.GetType());
-        }
-
-        public static void Inject(IServiceProvider serviceProvider, object? obj, Type type)
+        public static void Inject<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.PublicFields)] T>(IServiceProvider serviceProvider, T? obj)
         {
             if (obj == null)
                 return;
 
-            var resolvedProperties = from property in type.GetProperties()
+            var resolvedProperties = from property in typeof(T).GetProperties()
                                      where property.GetCustomAttribute<ResolvedAttribute>() is ResolvedAttribute
                                      select property;
 
@@ -140,7 +135,7 @@ namespace OpenTabletDriver.Desktop.Reflection
                     property.SetValue(obj, service);
             }
 
-            var resolvedFields = from field in type.GetFields()
+            var resolvedFields = from field in typeof(T).GetFields()
                                  where field.GetCustomAttribute<ResolvedAttribute>() is ResolvedAttribute
                                  select field;
 
@@ -177,7 +172,7 @@ namespace OpenTabletDriver.Desktop.Reflection
         /// <summary>
         /// Redirect for <see cref="M:OpenTabletDriver.Desktop.Extensions.IsPluginType(System.Type)"/>
         /// </summary>
-        protected virtual bool IsPluginType(Type type) => type.IsPluginType();
+        protected virtual bool IsPluginType([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.Interfaces)] Type type) => type.IsPluginType();
 
         /// <summary>
         /// Check if plugin type has <see cref="SupportedPlatformAttribute"/> and filter based on the current platform.

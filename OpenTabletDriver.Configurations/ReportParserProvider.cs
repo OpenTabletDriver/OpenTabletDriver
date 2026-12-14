@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using OpenTabletDriver.Plugin;
@@ -23,17 +24,18 @@ namespace OpenTabletDriver.Configurations
             _reportParsers = CreateParsersFromAssembly(assemblies);
         }
 
-        public IReportParser<IDeviceReport> GetReportParser(string reportParserName)
+        public IReportParser<IDeviceReport> GetReportParser([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.PublicFields | DynamicallyAccessedMemberTypes.PublicConstructors)] string reportParserName)
         {
             return _reportParsers[reportParserName].Invoke();
         }
 
-        private static Func<IReportParser<IDeviceReport>> GetConstructor(Type reportParserType)
+        private static Func<IReportParser<IDeviceReport>> GetConstructor([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type reportParserType)
         {
             return () => (IReportParser<IDeviceReport>)(Activator.CreateInstance(reportParserType)
                                                         ?? throw new InvalidOperationException($"Unable to create instance of {reportParserType}"));
         }
 
+        [RequiresUnreferencedCode("This method looks up constructors from provided assembles")]
         private static Dictionary<string, Func<IReportParser<IDeviceReport>>> CreateParsersFromAssembly(params Assembly[] assemblies)
         {
             return assemblies.SelectMany(asm => asm.ExportedTypes)

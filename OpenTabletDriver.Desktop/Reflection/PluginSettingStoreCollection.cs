@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using OpenTabletDriver.Plugin;
@@ -50,7 +51,7 @@ namespace OpenTabletDriver.Desktop.Reflection
             return this;
         }
 
-        public PluginSettingStore FromType(TypeInfo type)
+        public PluginSettingStore FromType([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors | DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.PublicFields)] TypeInfo type)
         {
             var store = this.FirstOrDefault(s => s?.Path == type.FullName) ?? new PluginSettingStore(type, false);
 

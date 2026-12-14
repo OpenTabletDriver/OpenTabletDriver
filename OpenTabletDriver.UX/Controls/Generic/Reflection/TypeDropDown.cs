@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using Eto.Forms;
@@ -7,7 +8,7 @@ using OpenTabletDriver.Desktop;
 
 namespace OpenTabletDriver.UX.Controls.Generic.Reflection
 {
-    public class TypeDropDown<T> : DropDown<TypeInfo> where T : class
+    public class TypeDropDown<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.PublicFields | DynamicallyAccessedMemberTypes.PublicConstructors)] T> : DropDown<TypeInfo> where T : class
     {
         public TypeDropDown()
         {

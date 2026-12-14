@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using OpenTabletDriver.Plugin;
@@ -15,6 +16,7 @@ namespace OpenTabletDriver.Desktop
         /// </summary>
         /// <param name="assemblies"></param>
         /// <returns></returns>
+        [UnconditionalSuppressMessage("Trimming", "IL2026:Members annotated with 'RequiresUnreferencedCodeAttribute' require dynamic access otherwise can break functionality when trimming application code", Justification = "The types exported are what they are")]
         public static IEnumerable<Type> GetPluginTypes(this IEnumerable<Assembly> assemblies)
         {
             return from asm in assemblies
@@ -33,6 +35,7 @@ namespace OpenTabletDriver.Desktop
         /// <param name="asm">The assembly to attempt loading</param>
         /// <param name="suppressLog">Whether to suppress logging</param>
         /// <returns>Returns true if the assembly was successfully loaded, false otherwise.</returns>
+        [UnconditionalSuppressMessage("Trimming", "IL2026:Members annotated with 'RequiresUnreferencedCodeAttribute' require dynamic access otherwise can break functionality when trimming application code", Justification = "The types loaded are what they are")]
         public static bool IsLoadable(this Assembly asm, bool suppressLog = false)
         {
             try
@@ -64,7 +67,7 @@ namespace OpenTabletDriver.Desktop
         /// </summary>
         /// <param name="type">Type to check</param>
         /// <returns>Returns true if type is a valid OpenTabletDriver plugin, false otherwise</returns>
-        public static bool IsPluginType(this Type type)
+        public static bool IsPluginType([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.Interfaces)] this Type type)
         {
             return !type.IsAbstract && !type.IsInterface &&
                    GetLibTypes().Any(t => t.IsAssignableFrom(type) ||

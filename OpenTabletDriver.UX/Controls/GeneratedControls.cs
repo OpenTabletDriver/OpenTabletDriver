@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using Eto.Forms;
 using OpenTabletDriver.Desktop.Reflection;
 using OpenTabletDriver.Plugin.Attributes;
@@ -27,7 +29,7 @@ namespace OpenTabletDriver.UX.Controls
             { typeof(TimeSpan), GetMaskedTextBox<TimeSpan> }
         };
 
-        public static Control GetControlForProperty(PluginSettingStore store, PropertyInfo property, int width = 400)
+        public static Control GetControlForProperty(PluginSettingStore store, PropertyInfo property, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields | DynamicallyAccessedMemberTypes.PublicMethods | DynamicallyAccessedMemberTypes.PublicProperties)] Type propertyType, int width = 400)
         {
             var attr = property.GetCustomAttribute<PropertyAttribute>();
 
@@ -36,7 +38,7 @@ namespace OpenTabletDriver.UX.Controls
                 (v) => store[property] = v
             );
 
-            var control = GetControlForSetting(property, settingBinding);
+            var control = GetControlForSetting(property, propertyType, settingBinding);
 
             // Apply all visual modifier attributes
             control = property.GetCustomAttributes<ModifierAttribute>().Aggregate(control, ApplyModifierAttribute);
@@ -45,7 +47,7 @@ namespace OpenTabletDriver.UX.Controls
             return new Group(attr?.DisplayName ?? property.Name, control, Orientation.Horizontal, false);
         }
 
-        private static Control GetControlForSetting(PropertyInfo property, DirectBinding<PluginSetting> binding)
+        private static Control GetControlForSetting(PropertyInfo property, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields | DynamicallyAccessedMemberTypes.PublicMethods | DynamicallyAccessedMemberTypes.PublicProperties)] Type propertyType, DirectBinding<PluginSetting> binding)
         {
             Control? rv = null;
             if (property.PropertyType == typeof(string))
@@ -54,7 +56,7 @@ namespace OpenTabletDriver.UX.Controls
                 {
                     var comboBox = new DropDown<string>
                     {
-                        DataStore = validateAttr.GetValue<IEnumerable<string>>(property),
+                        DataStore = validateAttr.GetValue<IEnumerable<string>>(propertyType),
                     };
                     comboBox.SelectedItemBinding.Bind(binding.Convert<string?>(property));
                     rv = comboBox;

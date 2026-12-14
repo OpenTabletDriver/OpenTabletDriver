@@ -307,7 +307,6 @@ build() {
     --configuration "${CONFIG}"
     --runtime "${NET_RUNTIME}"
     --output "${OUTPUT}"
-    -p:PublishTrimmed=false
     -p:DebugType=embedded
     -p:SuppressNETCoreSdkPreviewMessage=true
     -p:VersionSuffix=${VERSION_SUFFIX}

@@ -1,10 +1,10 @@
 using System;
-using JetBrains.Annotations;
+using System.Diagnostics.CodeAnalysis;
 
 namespace OpenTabletDriver.Plugin.Attributes
 {
     [AttributeUsage(AttributeTargets.Class)]
-    [MeansImplicitUse(ImplicitUseKindFlags.InstantiatedWithFixedConstructorSignature, ImplicitUseTargetFlags.Itself)]
+    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)]
     public class DeviceHubAttribute : Attribute
     {
     }

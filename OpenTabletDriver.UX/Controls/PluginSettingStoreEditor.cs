@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Eto.Forms;
 using OpenTabletDriver.Desktop.Reflection;
@@ -81,26 +82,23 @@ namespace OpenTabletDriver.UX.Controls
 
         private IEnumerable<Control> GetControlsForStore(PluginSettingStore store)
         {
-            if (store != null)
-            {
-                var type = store.GetTypeInfo<TSource>();
+            var type = store.GetTypeInfo<TSource>();
 
-                if (type != null)
-                {
-                    var width = int.Max(240, this.Parent.Size.Width / 2);
-                    return GetControlsForType(store, type, width);
-                }
-                else
-                {
-                    var isStorePathNull = store.Path == null ? "(store path is null)" : "";
-                    Log.Write("PluginSettingStoreEditor", $"Failed to get type info. {isStorePathNull}", LogLevel.Error);
-                }
+            if (type != null)
+            {
+                var width = int.Max(240, this.Parent.Size.Width / 2);
+                return GetControlsForType(store, type, width);
+            }
+            else
+            {
+                var isStorePathNull = store.Path == null ? "(store path is null)" : "";
+                Log.Write("PluginSettingStoreEditor", $"Failed to get type info. {isStorePathNull}", LogLevel.Error);
             }
 
             return Array.Empty<Control>();
         }
 
-        private static IEnumerable<Control> GetControlsForType(PluginSettingStore store, Type type, int width)
+        private static IEnumerable<Control> GetControlsForType(PluginSettingStore store, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.PublicMethods | DynamicallyAccessedMemberTypes.PublicFields)] Type type, int width)
         {
             var properties = from property in type.GetProperties()
                              let attrs = property.GetCustomAttributes(true)
@@ -108,7 +106,7 @@ namespace OpenTabletDriver.UX.Controls
                              select property;
 
             foreach (var property in properties)
-                yield return GeneratedControls.GetControlForProperty(store, property, width);
+                yield return GeneratedControls.GetControlForProperty(store, property, type, width);
         }
     }
 }

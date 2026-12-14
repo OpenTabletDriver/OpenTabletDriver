@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -62,6 +63,7 @@ namespace OpenTabletDriver.Desktop.Reflection
 
         private bool _loadedAtLeastOneAssembly = false;
 
+        [UnconditionalSuppressMessage("Trimming", "IL2026:Members annotated with 'RequiresUnreferencedCodeAttribute' require dynamic access otherwise can break functionality when trimming application code", Justification = "the types are what they are")]
         protected Assembly? LoadAssemblyFromFile(FileInfo file)
         {
             try

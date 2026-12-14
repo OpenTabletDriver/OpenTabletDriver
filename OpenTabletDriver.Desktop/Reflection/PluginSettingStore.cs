@@ -1,7 +1,9 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using Newtonsoft.Json;
 using OpenTabletDriver.Plugin;
 using OpenTabletDriver.Plugin.Attributes;
@@ -14,13 +16,14 @@ namespace OpenTabletDriver.Desktop.Reflection
     {
         private static readonly Type _tabletRefType = typeof(TabletReference);
 
-        public PluginSettingStore(Type? type, bool enable = true)
+        public PluginSettingStore([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors | DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.PublicFields)] Type? type, bool enable = true)
         {
             Path = type?.FullName;
             Settings = type != null ? GetSettingsForType(type) : new ObservableCollection<PluginSetting>();
             Enable = enable;
         }
 
+        [RequiresUnreferencedCode("Use the constructor taking the type directly instead")]
         public PluginSettingStore(object source, bool enable = true)
         {
             var sourceType = source.GetType();
@@ -32,13 +35,14 @@ namespace OpenTabletDriver.Desktop.Reflection
         }
 
         [JsonConstructor]
-        public PluginSettingStore(string path, ObservableCollection<PluginSetting> settings)
+        public PluginSettingStore([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors | DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.PublicFields)] string path, ObservableCollection<PluginSetting> settings)
         {
             Path = path;
             Settings = settings;
         }
 
         // TODO: make non-nullable or similar fix, since it never makes sense to have a null/empty path? -gonX
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors | DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.PublicFields)]
         public string? Path { set; get; }
 
         /// <remarks>Somewhat slow, see <see cref="PluginManager.GetFriendlyName"/>.</remarks>
@@ -55,7 +59,7 @@ namespace OpenTabletDriver.Desktop.Reflection
         /// </summary>
         public bool Enable { set; get; }
 
-        public T? Construct<T>(TabletReference? tabletReference = null, bool trigger = true) where T : class
+        public T? Construct<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.PublicFields | DynamicallyAccessedMemberTypes.PublicConstructors | DynamicallyAccessedMemberTypes.PublicMethods)] T>(TabletReference? tabletReference = null, bool trigger = true) where T : class
         {
             if (Path == null)
             {
@@ -70,7 +74,7 @@ namespace OpenTabletDriver.Desktop.Reflection
             return obj;
         }
 
-        public T? Construct<T>(IServiceManager provider, TabletReference? tabletReference = null) where T : class
+        public T? Construct<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.PublicFields | DynamicallyAccessedMemberTypes.PublicConstructors | DynamicallyAccessedMemberTypes.PublicMethods)] T>(IServiceManager provider, TabletReference? tabletReference = null) where T : class
         {
             var obj = Construct<T>(tabletReference, false);
             PluginManager.Inject(provider, obj);
@@ -78,7 +82,7 @@ namespace OpenTabletDriver.Desktop.Reflection
             return obj;
         }
 
-        public static PluginSettingStore? FromPath(string? path)
+        public static PluginSettingStore? FromPath([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors | DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.PublicFields)] string? path)
         {
             var pathType = AppInfo.PluginManager.PluginTypes.FirstOrDefault(t => t.FullName == path);
             return pathType != null ? new PluginSettingStore(pathType) : null;
@@ -88,12 +92,12 @@ namespace OpenTabletDriver.Desktop.Reflection
         /// Apply <see cref="Settings"/> values for <see cref="PropertyAttribute"/> properties
         /// </summary>
         /// <param name="target">The target to apply settings for</param>
-        public void ApplySettings(object? target)
+        public void ApplySettings<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(T? target)
         {
             if (target == null)
                 return;
 
-            var properties = from property in target.GetType().GetProperties()
+            var properties = from property in typeof(T).GetProperties()
                              let attrs = property.GetCustomAttributes(true)
                              where attrs.Any(attr => attr is PropertyAttribute)
                              select property;
@@ -110,7 +114,7 @@ namespace OpenTabletDriver.Desktop.Reflection
             }
         }
 
-        private static ObservableCollection<PluginSetting> GetSettingsForType(Type targetType, object? source = null)
+        private static ObservableCollection<PluginSetting> GetSettingsForType([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] Type targetType, object? source = null)
         {
             var settings = from property in targetType.GetProperties()
                            where property.GetCustomAttribute<PropertyAttribute>() is PropertyAttribute
@@ -177,12 +181,12 @@ namespace OpenTabletDriver.Desktop.Reflection
             return AppInfo.PluginManager.GetChildTypes<T>().FirstOrDefault(t => t.FullName == Path);
         }
 
-        private static void TriggerEventMethods(object? obj, TabletReference? tabletReference)
+        private static void TriggerEventMethods<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.PublicMethods)] T>(T? obj, TabletReference? tabletReference)
         {
             if (obj == null)
                 return;
 
-            var properties = from property in obj.GetType().GetProperties()
+            var properties = from property in typeof(T).GetProperties()
                              let attr = property.GetCustomAttribute<TabletReferenceAttribute>()
                              where attr != null && property.PropertyType == _tabletRefType
                              select property;
@@ -190,7 +194,7 @@ namespace OpenTabletDriver.Desktop.Reflection
             foreach (var property in properties)
                 property.SetValue(obj, tabletReference);
 
-            var methods = from method in obj.GetType().GetMethods()
+            var methods = from method in typeof(T).GetMethods()
                           let attr = method.GetCustomAttribute<OnDependencyLoadAttribute>()
                           where attr != null
                           select method;
@@ -199,6 +203,7 @@ namespace OpenTabletDriver.Desktop.Reflection
                 method.Invoke(obj, Array.Empty<object>());
         }
 
+        [UnconditionalSuppressMessage("Trimming", "IL2026:Members annotated with 'RequiresUnreferencedCodeAttribute' require dynamic access otherwise can break functionality when trimming application code", Justification = "This is its own type and can impossibly be trimmed?")]
         public PluginSettingStore? Clone()
         {
             return JsonConvert.DeserializeObject<PluginSettingStore>(JsonConvert.SerializeObject(this));
