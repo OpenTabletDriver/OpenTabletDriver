@@ -186,6 +186,7 @@
 | XP-Pen Artist 15.6 Pro V2          |     Supported     |
 | XP-Pen Artist 16 (2nd Gen)         |     Supported     |
 | XP-Pen Artist 22 (2nd Gen)         |     Supported     |
+| XP-Pen Artist 22 Plus              |     Supported     |
 | XP-Pen Artist 24                   |     Supported     |
 | XP-Pen Artist 22R Pro              |     Supported     |
 | XP-Pen Artist 24 Pro               |     Supported     |
