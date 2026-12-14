@@ -13,7 +13,7 @@ namespace OpenTabletDriver.ComponentProviders
     {
         public DeviceHubsProvider(IServiceProvider serviceProvider)
         {
-            DeviceHubs = Assembly.GetExecutingAssembly().DefinedTypes
+            DeviceHubs = Assembly.GetAssembly(typeof(DeviceHubsProvider))!.DefinedTypes
                 .Where(type => type.IsAssignableTo(typeof(IDeviceHub))
                     && type.GetCustomAttribute<DeviceHubAttribute>() != null
                     && (type.GetCustomAttribute<SupportedPlatformAttribute>()?.IsCurrentPlatform ?? true))
