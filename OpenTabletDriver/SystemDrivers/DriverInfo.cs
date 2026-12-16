@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using OpenTabletDriver.Interop;
+using OpenTabletDriver.Plugin;
 using OpenTabletDriver.SystemDrivers.InfoProviders;
 
 namespace OpenTabletDriver.SystemDrivers
@@ -59,8 +60,12 @@ namespace OpenTabletDriver.SystemDrivers
                 .Select(g => g.First()).Cast<DriverInfo>();
         }
 
-        private static readonly string s_WikiUrl =
-            $"https://opentabletdriver.net/Wiki/FAQ/{SystemInterop.CurrentPlatform}";
+        private static readonly string s_WikiUrl = SystemInterop.CurrentPlatform switch
+        {
+            PluginPlatform.Windows => "https://opentabletdriver.net/Wiki/FAQ/Windows#tablet-driver-interference",
+            PluginPlatform.Linux => "https://opentabletdriver.net/Wiki/Documentation/RequiredPermissions#linux",
+            _ => $"https://opentabletdriver.net/Wiki/FAQ/{SystemInterop.CurrentPlatform}"
+        };
 
         /// <summary>
         /// Wrapper function for <see cref="GetDriverInfos"/>
