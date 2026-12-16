@@ -1,9 +1,10 @@
+using System;
 using OpenTabletDriver.Plugin;
 using OpenTabletDriver.Plugin.Tablet;
 
 namespace OpenTabletDriver.Desktop.Binding
 {
-    public class BindingState
+    public class BindingState : IDisposable
     {
         public IBinding? Binding { set; get; }
 
@@ -31,6 +32,24 @@ namespace OpenTabletDriver.Desktop.Binding
 
             if (!newState || pressureThresholdIsMetOrUnneeded) // don't update state to true without threshold
                 PreviousState = newState;
+        }
+
+        public void Dispose()
+        {
+            Dispose(true);
+            GC.SuppressFinalize(this);
+        }
+
+        private bool _isDisposed;
+
+        protected virtual void Dispose(bool disposing)
+        {
+            if (_isDisposed) return;
+
+            if (disposing && Binding is IDisposable disposable)
+                disposable.Dispose();
+
+            _isDisposed = true;
         }
     }
 }
