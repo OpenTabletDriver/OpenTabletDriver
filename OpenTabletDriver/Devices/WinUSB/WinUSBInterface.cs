@@ -171,8 +171,19 @@ namespace OpenTabletDriver.Devices.WinUSB
                         return null;
                     }
 
-                    ArrayPool<byte>.Shared.Return(buffer);
-                    return StringDescriptor.GetString((StringDescriptor*)bufferPtr);
+                    try
+                    {
+                        return StringDescriptor.GetString((StringDescriptor*)bufferPtr);
+                    }
+                    catch (IOException)
+                    {
+                        // Some devices answer string requests with a malformed descriptor
+                        return null;
+                    }
+                    finally
+                    {
+                        ArrayPool<byte>.Shared.Return(buffer);
+                    }
                 }
             });
         }
