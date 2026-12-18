@@ -41,7 +41,7 @@ namespace OpenTabletDriver.Console
 
         private static async Task LoadSettings(FileInfo file)
         {
-            if (Settings.TryDeserialize(file, out var settings))
+            if (Serialization.TryDeserialize(file, out Settings? settings))
                 await ApplySettings(settings);
             else
                 await Out.WriteLineAsync("Invalid settings file");
@@ -50,7 +50,7 @@ namespace OpenTabletDriver.Console
         private static async Task SaveSettings(FileInfo file)
         {
             var settings = await GetSettings();
-            settings.Serialize(file);
+            Serialization.Serialize(file, settings);
         }
 
         private static async Task SaveDefaultSettings()
@@ -86,7 +86,7 @@ namespace OpenTabletDriver.Console
 
             var settings = await GetSettings();
 
-            settings.Serialize(file);
+            Serialization.Serialize(file, settings);
         }
 
         private static DirectoryInfo GetAndRefreshPresetDirectory()

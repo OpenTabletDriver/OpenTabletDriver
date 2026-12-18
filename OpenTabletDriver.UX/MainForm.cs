@@ -534,7 +534,7 @@ namespace OpenTabletDriver.UX
                 case DialogResult.Ok:
                 case DialogResult.Yes:
                     var file = new FileInfo(fileDialog.FileName);
-                    if (file.Exists && Settings.TryDeserialize(file, out var settings))
+                    if (file.Exists && Serialization.TryDeserialize(file, out Settings? settings))
                     {
                         if (await ApplySettings(settings: settings))
                             App.Current.Settings = settings;
@@ -562,7 +562,7 @@ namespace OpenTabletDriver.UX
                 case DialogResult.Yes:
                     await ApplySettings();
                     var settings = await App.Driver.Instance.GetSettings();
-                    settings.Serialize(new FileInfo(fileDialog.FileName));
+                    Serialization.Serialize(new FileInfo(fileDialog.FileName), settings);
                     break;
             }
         }
@@ -713,7 +713,7 @@ namespace OpenTabletDriver.UX
                 case DialogResult.Yes:
                     var file = new FileInfo(fileDialog.FileName + (fileDialog.FileName.EndsWith(".json") ? "" : ".json"));
                     if (App.Current.Settings is Settings settings)
-                        settings.Serialize(file);
+                        Serialization.Serialize(file, settings);
                     await RefreshPresets();
                     break;
             }
