@@ -26,8 +26,8 @@ namespace OpenTabletDriver.Configurations.Parsers.Wacom
                         TouchID = i,
                         Position = new Vector2
                         {
-                            X = (ushort)(report[3 + offset] << 8 | report[4 + offset]) & 0x7ff,
-                            Y = (ushort)(report[5 + offset] << 8 | report[6 + offset]) & 0x7ff,
+                            X = (ushort)(report[4 + offset] | report[3 + offset] << 8) & 0x7ff,
+                            Y = (ushort)(report[6 + offset] | report[5 + offset] << 8) & 0x7ff,
                         },
                     };
                 }
