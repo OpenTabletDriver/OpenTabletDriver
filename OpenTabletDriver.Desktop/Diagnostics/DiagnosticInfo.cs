@@ -60,6 +60,7 @@ namespace OpenTabletDriver.Desktop.Diagnostics
             Log.Exception(errorContext.Error);
         }
 
+        [UnconditionalSuppressMessage("Trimming", "IL2026:Members annotated with 'RequiresUnreferencedCodeAttribute' require dynamic access otherwise can break functionality when trimming application code", Justification = "References own class")]
         public override string ToString()
         {
             return JsonConvert.SerializeObject(this, Formatting.Indented);

@@ -517,12 +517,6 @@ namespace OpenTabletDriver.Console
 
         #region Scripting
 
-        private static async Task GetAllSettingsJson()
-        {
-            var settings = await GetSettings();
-            await Out.WriteLineAsync(JsonConvert.SerializeObject(settings, Formatting.Indented));
-        }
-
         private static async Task EditSettings()
         {
             string? editor = Environment.GetEnvironmentVariable("EDITOR");

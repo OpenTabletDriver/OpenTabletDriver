@@ -110,6 +110,7 @@ declare -g PORTABLE="false"
 declare -g SINGLE_FILE="true"
 declare -g SIGNED="false"
 declare -g SELF_CONTAINED="false"
+declare -g PUBLISH_TRIMMED="true"
 
 ### Global Descriptors
 
@@ -243,6 +244,13 @@ parse_build_args() {
         SIGNED="${args[1]}"
         shift_arr "args"
         ;;
+      --publish-trimmed=*)
+        PUBLISH_TRIMMED="${args[0]#*=}"
+        ;;
+      --publish-trimmed)
+        PUBLISH_TRIMMED="${args[1]}"
+        shift_arr "args"
+        ;;
       *)
         remaining_options+=("${args[0]}")
         ;;
@@ -263,6 +271,7 @@ print_common_arg_help() {
   echo "  --single-file <bool>          Whether to build single-file binaries (default: ${SINGLE_FILE})"
   echo "  --self-contained <bool>       Whether to build self-contained binaries (default: ${SELF_CONTAINED})"
   echo "  --signed <bool>               Whether to sign MacOS binaries (default: ${SIGNED})"
+  echo "  --publish-trimmed <bool>      Whether to publish trimmed builds (default: ${PUBLISH_TRIMMED})"
   echo "  -h, --help                    Print this help message"
 }
 
@@ -307,7 +316,6 @@ build() {
     --configuration "${CONFIG}"
     --runtime "${NET_RUNTIME}"
     --output "${OUTPUT}"
-    -p:PublishTrimmed=false
     -p:DebugType=embedded
     -p:SuppressNETCoreSdkPreviewMessage=true
     -p:VersionSuffix=${VERSION_SUFFIX}
@@ -326,7 +334,18 @@ build() {
   if [ "${SELF_CONTAINED}" == "true" ]; then
     options+=( --self-contained "${SELF_CONTAINED}" )
   else
+    if [ "${PUBLISH_TRIMMED}" == "true" ]; then
+      echo "WARN: Incompatible settings found: trimming together with non-self contained. Forcing trimming off. Trimming only works for self-contained."
+      PUBLISH_TRIMMED="false"
+    fi
     options+=( --no-self-contained )
+  fi
+
+  if [ "${PUBLISH_TRIMMED}" == "true" ]; then
+    echo "WARN: Publishing trimmed is unsupported and may not work at all"
+    options+=( -p:PublishTrimmed=true )
+  else
+    options+=( -p:PublishTrimmed=false )
   fi
 
   if [ ${#extra_options[@]} -gt 0 ]; then

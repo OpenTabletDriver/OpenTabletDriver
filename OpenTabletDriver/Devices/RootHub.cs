@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -50,12 +51,12 @@ namespace OpenTabletDriver.Devices
             return endpoints;
         }
 
-        public void ConnectDeviceHub<T>() where T : IDeviceHub
+        public void ConnectDeviceHub<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] T>() where T : IDeviceHub
         {
             if (serviceProvider == null)
                 throw new InvalidOperationException("Cannot instantiate device hubs without a service provider");
 
-            ConnectDeviceHub(ActivatorUtilities.CreateInstance<T>(serviceProvider!));
+            ConnectDeviceHub(ActivatorUtilities.CreateInstance<T>(serviceProvider));
         }
 
         public void ConnectDeviceHub(IDeviceHub rootHub)

@@ -67,7 +67,7 @@ namespace OpenTabletDriver.Benchmarks.Output
                     }
                 },
                 Tablet = "Spoofed Tablet",
-                OutputMode = new PluginSettingStore("", false) // TODO: test
+                OutputMode = new PluginSettingStore("", []) // TODO: test
             };
 
             SetProfile(profile);
