@@ -2,12 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Runtime.Versioning;
 using OpenTabletDriver.Plugin.Platform.Display;
 using WaylandNET.Client;
 using WaylandNET.Client.Protocol;
 
 namespace OpenTabletDriver.Desktop.Interop.Display
 {
+    [SupportedOSPlatform("linux")]
     public class WaylandDisplay : IVirtualScreen
     {
         private List<WaylandOutput> _outputs;
