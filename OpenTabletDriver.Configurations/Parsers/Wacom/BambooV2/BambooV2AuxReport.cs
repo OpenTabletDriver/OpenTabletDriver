@@ -1,5 +1,4 @@
 using System.Numerics;
-using System.Runtime.CompilerServices;
 using OpenTabletDriver.Plugin.Tablet;
 using OpenTabletDriver.Plugin.Tablet.Touch;
 
@@ -27,8 +26,8 @@ namespace OpenTabletDriver.Configurations.Parsers.Wacom
                         TouchID = i,
                         Position = new Vector2
                         {
-                            X = Unsafe.ReadUnaligned<ushort>(ref report[3 + offset]) & 0x7ff,
-                            Y = Unsafe.ReadUnaligned<ushort>(ref report[5 + offset]) & 0x7ff,
+                            X = (ushort)(report[3 + offset] << 8 | report[4 + offset]) & 0x7ff,
+                            Y = (ushort)(report[5 + offset] << 8 | report[6 + offset]) & 0x7ff,
                         },
                     };
                 }
