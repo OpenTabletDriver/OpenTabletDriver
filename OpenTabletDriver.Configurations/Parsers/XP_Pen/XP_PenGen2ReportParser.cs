@@ -26,7 +26,7 @@ namespace OpenTabletDriver.Configurations.Parsers.XP_Pen
                 return new DeviceReport(report);
 
             if (report[1] == 0xF0)
-                return new XP_PenAuxReport(report);
+                return new XP_PenAuxGen2Report(report);
 
             if ((report[1] & 0xF0) == 0xA0)
                 return new XP_PenTabletGen2Report(report);

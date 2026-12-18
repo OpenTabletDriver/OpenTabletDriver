@@ -177,6 +177,7 @@
 | XENX X1-640                        |     Supported     |
 | XP-Pen Artist 10 (2nd Gen)         |     Supported     |
 | XP-Pen Artist 12 (2nd Gen)         |     Supported     |
+| XP-Pen Artist 12 (3rd Gen)         |     Supported     |
 | XP-Pen Artist 13 (2nd Gen)         |     Supported     |
 | XP-Pen Artist 13.3                 |     Supported     |
 | XP-Pen Artist 13.3 Pro             |     Supported     |
@@ -185,6 +186,7 @@
 | XP-Pen Artist 15.6 Pro             |     Supported     |
 | XP-Pen Artist 15.6 Pro V2          |     Supported     |
 | XP-Pen Artist 16 (2nd Gen)         |     Supported     |
+| XP-Pen Artist 16 (3rd Gen)         |     Supported     |
 | XP-Pen Artist 22 (2nd Gen)         |     Supported     |
 | XP-Pen Artist 24                   |     Supported     |
 | XP-Pen Artist 22R Pro              |     Supported     |
