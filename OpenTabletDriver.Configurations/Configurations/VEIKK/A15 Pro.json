@@ -13,26 +13,24 @@
     },
     "AuxiliaryButtons": {
       "ButtonCount": 12
-    }
+    },
+    "Wheels": [
+      {
+        "RelativeWheelSteps": 24,
+        "ButtonCount": 1
+      }
+    ]
   },
   "DigitizerIdentifiers": [
     {
       "VendorID": 12267,
       "ProductID": 6,
       "InputReportLength": 9,
-      "ReportParser": "OpenTabletDriver.Configurations.Parsers.SkipByteTabletReportParser",
+      "ReportParser": "OpenTabletDriver.Configurations.Parsers.Veikk.VeikkA15ProReportParser",
       "OutputInitReport": [
-        "CQEE"
-      ]
-    },
-    {
-      "VendorID": 12267,
-      "ProductID": 6,
-      "InputReportLength": 13,
-      "OutputReportLength": 9,
-      "ReportParser": "OpenTabletDriver.Configurations.Parsers.Veikk.VeikkTiltReportParser",
-      "OutputInitReport": [
-        "CQEE"
+        "CQEE",
+        "CQIC",
+        "CQMC"
       ]
     }
   ],
