@@ -11,6 +11,8 @@ namespace OpenTabletDriver.Configurations.Parsers.Huion
         {
             switch (data[1])
             {
+                case 0x03:
+                    return new UCLogicAuxReport(data);
                 case 0xe0:
                     return new UCLogicAuxReport(data);
                 case 0xe3:
