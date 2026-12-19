@@ -7,6 +7,7 @@ using OpenTabletDriver.Desktop.RPC;
 using OpenTabletDriver.Desktop.Updater;
 using OpenTabletDriver.Plugin.Devices;
 using OpenTabletDriver.Plugin.Logging;
+using OpenTabletDriver.Plugin.Platform.Display;
 using OpenTabletDriver.Plugin.Tablet;
 using PolyType;
 using StreamJsonRpc;
@@ -68,6 +69,12 @@ namespace OpenTabletDriver.Desktop.Contracts
         /// <returns><c>true</c> if downloading and installing the plugin succeeded, <c>false</c> if installing the plugin failed.</returns>
         /// <remarks><see cref="PluginMetadata.DownloadUrl"/> must be a valid URL. May throw exceptions if downloading is unsuccessful.</remarks>
         Task<bool> DownloadPlugin(PluginMetadata metadata);
+
+        /// <summary>
+        /// Get virtual screen and its displays
+        /// </summary>
+        /// <returns>An enumerable collection of the virtual screen, followed by its displays</returns>
+        Task<IEnumerable<SerializedDisplay>> GetDisplays();
 
         /// <summary>
         /// Gets all connected HIDs, including potentially unopenable and non-tablet devices.
