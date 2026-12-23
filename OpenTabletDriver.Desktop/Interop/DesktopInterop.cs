@@ -128,9 +128,9 @@ namespace OpenTabletDriver.Desktop.Interop
 
         private static IVirtualScreen? ConstructLinuxDisplay()
         {
-            if (Environment.GetEnvironmentVariable("WAYLAND_DISPLAY") != null)
+            if (Environment.GetEnvironmentVariable("WAYLAND_DISPLAY") is { Length: > 0 })
                 return new WaylandDisplay();
-            else if (Environment.GetEnvironmentVariable("DISPLAY") != null)
+            else if (Environment.GetEnvironmentVariable("DISPLAY") is { Length: > 0 })
                 return new XScreen();
 
             Log.Write("Display", "Neither Wayland nor X11 were detected, returning a null virtual screen", LogLevel.Warning);
