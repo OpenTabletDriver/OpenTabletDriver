@@ -189,6 +189,58 @@ namespace OpenTabletDriver.Tests
             Assert_BindingSettings_Matches_TabletSpecifications(defaultButtonSettingsFromNullSpecs, DefaultTablet);
         }
 
+        [Fact]
+        public void BindingSettings_New_Wheels_Use_Step_Size_As_Default_Threshold()
+        {
+            var bindingSettings = BindingSettings.GetDefaults(TabletWithNullSpecsForButtons);
+            bindingSettings.MatchSpecifications(DefaultTablet);
+
+            Assert.Equal(2, bindingSettings.WheelBindings.Count);
+            Assert.Multiple(() =>
+            {
+                foreach (var wheelBinding in bindingSettings.WheelBindings)
+                {
+                    Assert.Equal(15f, wheelBinding.ClockwiseActivationThreshold);
+                    Assert.Equal(15f, wheelBinding.CounterClockwiseActivationThreshold);
+                }
+            });
+        }
+
+        [Fact]
+        public void BindingSettings_Adding_Wheels_Preserves_Existing_Thresholds_And_Defaults_New_Ones()
+        {
+            var bindingSettings = BindingSettings.GetDefaults(TabletWithFewerButtons);
+            bindingSettings.WheelBindings[0].ClockwiseActivationThreshold = 45f;
+            bindingSettings.WheelBindings[0].CounterClockwiseActivationThreshold = 30f;
+
+            bindingSettings.MatchSpecifications(DefaultTablet);
+
+            Assert.Equal(2, bindingSettings.WheelBindings.Count);
+            Assert.Multiple(() =>
+            {
+                Assert.Equal(45f, bindingSettings.WheelBindings[0].ClockwiseActivationThreshold);
+                Assert.Equal(30f, bindingSettings.WheelBindings[0].CounterClockwiseActivationThreshold);
+                Assert.Equal(15f, bindingSettings.WheelBindings[1].ClockwiseActivationThreshold);
+                Assert.Equal(15f, bindingSettings.WheelBindings[1].CounterClockwiseActivationThreshold);
+            });
+        }
+
+        [Fact]
+        public void BindingSettings_Invalid_Existing_Wheel_Thresholds_Fall_Back_To_Step_Size()
+        {
+            var bindingSettings = GetDefaultSettings;
+            bindingSettings.WheelBindings[0].ClockwiseActivationThreshold = 0f;
+            bindingSettings.WheelBindings[0].CounterClockwiseActivationThreshold = -5f;
+
+            bindingSettings.MatchSpecifications(DefaultTablet);
+
+            Assert.Multiple(() =>
+            {
+                Assert.Equal(15f, bindingSettings.WheelBindings[0].ClockwiseActivationThreshold);
+                Assert.Equal(15f, bindingSettings.WheelBindings[0].CounterClockwiseActivationThreshold);
+            });
+        }
+
         public void Dispose()
         {
             Log.Output -= OnLogOnOutput;

@@ -94,6 +94,7 @@
 | UGEE U1200                         |     Supported     |
 | UGEE U1600                         |     Supported     |
 | VEIKK A15                          |     Supported     |
+| VEIKK A15 Pro                      |     Supported     | This device does not support tilt.
 | VEIKK A15 V2                       |     Supported     |
 | VEIKK S640                         |     Supported     |
 | VEIKK S640 V2                      |     Supported     |
@@ -321,7 +322,7 @@
 | Parblo Intangbo SW                 |  Missing Features | Wheel and wireless are not yet supported.
 | UGEE M908                          |  Missing Features | Wheel is not yet supported.
 | UGEE UE16                          |  Missing Features | Wheel is not yet supported.
-| VEIKK A15 Pro                      |  Missing Features | Wheel is not yet supported.
+| VEIKK A15 Pro (Variant 2)          |  Missing Features | Wheel is not yet supported.
 | VEIKK A30                          |  Missing Features | Touchpad is not yet supported.
 | VEIKK A30 V2                       |  Missing Features | Touchpad is not yet supported.
 | VEIKK A50                          |  Missing Features | Touchpad is not yet supported.
