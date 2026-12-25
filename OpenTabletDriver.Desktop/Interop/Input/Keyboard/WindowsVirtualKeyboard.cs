@@ -21,8 +21,8 @@ namespace OpenTabletDriver.Desktop.Interop.Input.Keyboard
                     ki = new KEYBDINPUT
                     {
                         wVk = (short)vk,
-                        wScan = 0,
-                        dwFlags = isPress ? KEYEVENTF.KEYDOWN : KEYEVENTF.KEYUP,
+                        wScan = GetScanCode(vk),
+                        dwFlags = GetFlags(vk, isPress),
                         time = 0,
                         dwExtraInfo = UIntPtr.Zero
                     }
@@ -34,6 +34,39 @@ namespace OpenTabletDriver.Desktop.Interop.Input.Keyboard
             if (result != inputs.Length)
                 Log.Write("WindowsKeyboard", $"SendInput failed: {result}/{inputs.Length} events inserted", LogLevel.Error);
         }
+
+        // Browsers derive KeyboardEvent.code from the scan code, so it must not be 0
+        private static short GetScanCode(VirtualKey vk)
+        {
+            // Pause has a multi-byte scan code, so leave it unset
+            if (vk == VirtualKey.VK_PAUSE)
+                return 0;
+
+            // MapVirtualKey returns the Alt+SysRq code for Print Screen
+            if (vk == VirtualKey.VK_SNAPSHOT)
+                return 0x37;
+
+            const uint MAPVK_VK_TO_VSC_EX = 4;
+            return (short)(MapVirtualKey((uint)vk, MAPVK_VK_TO_VSC_EX) & 0xFF);
+        }
+
+        private static KEYEVENTF GetFlags(VirtualKey vk, bool isPress)
+        {
+            var flags = isPress ? KEYEVENTF.KEYDOWN : KEYEVENTF.KEYUP;
+            return ExtendedKeys.Contains(vk) ? flags | KEYEVENTF.EXTENDEDKEY : flags;
+        }
+
+        private static readonly HashSet<VirtualKey> ExtendedKeys = new HashSet<VirtualKey>
+        {
+            VirtualKey.VK_INSERT, VirtualKey.VK_DELETE, VirtualKey.VK_HOME, VirtualKey.VK_END,
+            VirtualKey.VK_PRIOR, VirtualKey.VK_NEXT, VirtualKey.VK_UP, VirtualKey.VK_DOWN,
+            VirtualKey.VK_LEFT, VirtualKey.VK_RIGHT, VirtualKey.VK_DIVIDE, VirtualKey.VK_NUMLOCK,
+            VirtualKey.VK_SNAPSHOT, VirtualKey.VK_RCONTROL, VirtualKey.VK_RMENU,
+            VirtualKey.VK_LWIN, VirtualKey.VK_RWIN, VirtualKey.VK_APPS,
+            VirtualKey.VK_VOLUME_MUTE, VirtualKey.VK_VOLUME_DOWN, VirtualKey.VK_VOLUME_UP,
+            VirtualKey.VK_MEDIA_PLAY_PAUSE, VirtualKey.VK_MEDIA_PREV_TRACK,
+            VirtualKey.VK_MEDIA_NEXT_TRACK, VirtualKey.VK_MEDIA_STOP
+        };
 
         public void Press(string key)
         {
