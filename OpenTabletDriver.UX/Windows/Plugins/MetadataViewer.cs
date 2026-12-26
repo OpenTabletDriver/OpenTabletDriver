@@ -257,10 +257,8 @@ namespace OpenTabletDriver.UX.Windows.Plugins
                    where localMetadata == null || // assume valid if no local metadata
                          localMetadata.PluginVersion == null || // assume valid if no local plugin version
                          meta.PluginVersion > localMetadata.PluginVersion // only show actual upgrades where data is available
-                   where currentDriverVersion >= meta.SupportedDriverVersion // must be supported by current driver version
-                   where meta.MaxSupportedDriverVersion == null || // assume valid if upstream doesn't define a version max
-                         currentDriverVersion <= meta.MaxSupportedDriverVersion // current driver must be equal or less to the version max
-                   orderby meta.PluginVersion descending // newest first
+                   where meta.IsSupportedBy(currentDriverVersion) // major/minor must match; build and max version must be compatible
+                   orderby meta.PluginVersion descending, meta.SupportedDriverVersion descending // newest plugin, then newest compatible driver target
                    select meta;
         }
 
