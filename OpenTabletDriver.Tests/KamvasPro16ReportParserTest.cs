@@ -1,24 +1,20 @@
+using System.Linq;
+using System.Numerics;
 using OpenTabletDriver.Configurations.Parsers.Huion;
-using OpenTabletDriver.Configurations.Parsers.UCLogic;
+using OpenTabletDriver.Plugin.Tablet;
 using Xunit;
 
 namespace OpenTabletDriver.Tests
 {
     public class KamvasPro16ReportParserTest
     {
-        private static byte[] StripReport(byte stripPosition, byte auxButtonByte = 0x00)
+        private static byte[] GenerateStripReport(byte stripPosition, byte auxButtonByte = 0x00)
         {
             // 12-byte auxiliary report: [1]=0xF0 (strip), [4]=aux buttons, [5]=strip position
-            var report = new byte[12];
-            report[0] = 0x08;
-            report[1] = 0xF0;
-            report[2] = 0x01;
-            report[3] = 0x01;
-            report[4] = auxButtonByte;
-            report[5] = stripPosition;
-            report[10] = 0x15;
-            report[11] = 0xEF;
-            return report;
+            return new byte[12]
+            {
+                0x08, 0xF0, 0x01, 0x01, auxButtonByte, stripPosition, 0x00, 0x00, 0x00, 0x00, 0x15, 0xEF
+            };
         }
 
         [Theory]
@@ -29,7 +25,7 @@ namespace OpenTabletDriver.Tests
         [InlineData(0x07, 6u)]
         public void StripPosition_Is_Mapped_To_Absolute_Wheel_Position(byte stripPosition, uint? expected)
         {
-            var report = (KamvasPro16AuxStripReport)new KamvasPro16ReportParser().Parse(StripReport(stripPosition));
+            var report = (IAbsoluteAnalogReport)new KamvasPro16ReportParser().Parse(GenerateStripReport(stripPosition));
 
             Assert.NotNull(report.AnalogPositions);
             Assert.Single(report.AnalogPositions);
@@ -39,7 +35,7 @@ namespace OpenTabletDriver.Tests
         [Fact]
         public void Released_Reports_Null_Position()
         {
-            var report = (KamvasPro16AuxStripReport)new KamvasPro16ReportParser().Parse(StripReport(0x00));
+            var report = (IAbsoluteAnalogReport)new KamvasPro16ReportParser().Parse(GenerateStripReport(0x00));
 
             Assert.Null(report.AnalogPositions[0]);
         }
@@ -47,19 +43,23 @@ namespace OpenTabletDriver.Tests
         [Fact]
         public void UserCapture_Parses_To_Position_6_With_No_Aux_Buttons()
         {
-            // Raw capture while touching the bottom of the strip (position 7 -> segment index 6)
-            var report = (KamvasPro16AuxStripReport)new KamvasPro16ReportParser().Parse(
+            // Raw capture while touching the bottom of the strip (position 7 -> segment index 6).
+            // No aux buttons were held during this capture, so none should be set. The strip position (byte 5)
+            // must not leak into the aux buttons (byte 4), which share the same report.
+            var report = new KamvasPro16ReportParser().Parse(
                 new byte[] { 0x08, 0xF0, 0x01, 0x01, 0x00, 0x07, 0x00, 0x00, 0x00, 0x00, 0x15, 0xEF });
 
-            Assert.NotNull(report.AnalogPositions[0]);
-            Assert.Equal(6u, report.AnalogPositions[0]!.Value);
-            Assert.DoesNotContain(true, report.AuxButtons);
+            var strip = Assert.IsAssignableFrom<IAbsoluteAnalogReport>(report);
+            Assert.Equal(6u, strip.AnalogPositions[0]);
+
+            var aux = Assert.IsAssignableFrom<IAuxReport>(report);
+            Assert.DoesNotContain(true, aux.AuxButtons);
         }
 
         [Fact]
         public void AuxButtons_Are_Read_From_Byte4()
         {
-            var report = (KamvasPro16AuxStripReport)new KamvasPro16ReportParser().Parse(StripReport(0x07, auxButtonByte: 0x3F));
+            var report = (IAuxReport)new KamvasPro16ReportParser().Parse(GenerateStripReport(0x07, auxButtonByte: 0x3F));
 
             // Bits 0-5 (the six physical buttons) set, bits 6-7 clear
             var expected = new[] { true, true, true, true, true, true, false, false };
@@ -72,7 +72,7 @@ namespace OpenTabletDriver.Tests
             var report = new KamvasPro16ReportParser().Parse(
                 new byte[] { 0x08, 0xF1, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 });
 
-            var wheel = Assert.IsType<KamvasRelWheelReport>(report);
+            var wheel = Assert.IsAssignableFrom<IRelativeAnalogReport>(report);
             Assert.Equal(new[] { 1, 0 }, wheel.AnalogDeltas);
         }
 
@@ -83,16 +83,23 @@ namespace OpenTabletDriver.Tests
             var report = new KamvasPro16ReportParser().Parse(
                 new byte[] { 0x08, 0x60, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 });
 
-            Assert.IsType<UCLogicAuxReport>(report);
+            Assert.IsNotAssignableFrom<IAbsoluteAnalogReport>(report);
+
+            var aux = Assert.IsAssignableFrom<IAuxReport>(report);
+            Assert.True(aux.AuxButtons[0]);
+            Assert.DoesNotContain(true, aux.AuxButtons.Skip(1));
         }
 
         [Fact]
         public void Pen_Report_Is_Still_Dispatched()
         {
+            // [1]=status and pen buttons (bit 1 = first button), [2..3]=X, [4..5]=Y (little endian)
             var report = new KamvasPro16ReportParser().Parse(
-                new byte[] { 0x08, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 });
+                new byte[] { 0x08, 0x03, 0x34, 0x12, 0x78, 0x56, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 });
 
-            Assert.IsType<GianoReport>(report);
+            var pen = Assert.IsAssignableFrom<ITabletReport>(report);
+            Assert.Equal(new Vector2(0x1234, 0x5678), pen.Position);
+            Assert.Equal(new[] { true, false, false }, pen.PenButtons);
         }
     }
 }
