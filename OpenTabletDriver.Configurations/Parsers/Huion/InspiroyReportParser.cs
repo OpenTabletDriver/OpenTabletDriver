@@ -19,7 +19,7 @@ namespace OpenTabletDriver.Configurations.Parsers.Huion
                 case 0xf1:
                     return new InspiroyRelWheelReport(data);
                 case 0x00 when data[0] == 0x03:
-                    return new InspiroyAuxReport250616(data);
+                    return new InspiroyAndroidAuxReport(data);
                 case 0x00:
                     return new OutOfRangeReport(data);
             }
