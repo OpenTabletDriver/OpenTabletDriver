@@ -1,0 +1,25 @@
+{
+    "Name": "DiGiDraw Turing 14",
+    "Specifications": {
+        "Digitizer": {
+            "Width": 286.5,
+            "Height": 179,
+            "MaxX": 32767,
+            "MaxY": 32767
+        },
+        "Pen": {
+            "MaxPressure": 16384,
+            "ButtonCount": 2
+        }
+    },
+    "DigitizerIdentifiers": [
+        {
+            "VendorID": 14438,
+            "ProductID": 61696,
+            "InputReportLength": 1388,
+            "OutputReportLength": 0,
+            "FeatureReportLength": 257,
+            "ReportParser": "OpenTabletDriver.Configurations.Parsers.DiGiDraw.DigiDrawParser"
+        }
+    ]
+}
