@@ -115,6 +115,7 @@
 | Wacom CTE-660                      |     Supported     |
 | Wacom CTF-430                      |     Supported     |
 | Wacom CTH-460                      |     Supported     |
+| Wacom CTH-461                      |     Supported     |
 | Wacom CTH-470                      |     Supported     |
 | Wacom CTH-480                      |     Supported     |
 | Wacom CTH-490                      |     Supported     |
@@ -333,7 +334,6 @@
 | Wacom CTE-650                      |  Missing Features | Wheel is not yet supported.
 | Wacom CTH-300                      |  Missing Features | Touch is not yet supported.
 | Wacom CTH-301                      |  Missing Features | Touch is not yet supported.
-| Wacom CTH-461                      |  Missing Features | Tablet buttons and touch are not yet supported.
 | Wacom CTL-4100WL                   |  Missing Features | Wireless is not yet supported, center button reports as 5th aux button.
 | Wacom CTL-6100WL                   |  Missing Features | Wireless is not yet supported, center button reports as 5th aux button.
 | Wacom DTH-1320                     |  Missing Features | Touch is not yet supported.
