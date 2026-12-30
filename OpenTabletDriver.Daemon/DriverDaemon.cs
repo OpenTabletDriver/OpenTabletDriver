@@ -639,6 +639,12 @@ namespace OpenTabletDriver.Daemon
             return Task.FromResult(AppInfo.Current);
         }
 
+        public Task<string> ResetConfigurationDirectory()
+        {
+            AppInfo.Current.ConfigurationDirectory = null;
+            return Task.FromResult(AppInfo.Current.ConfigurationDirectory);
+        }
+
         public Task SetTabletDebug(bool enabled)
         {
             debugging = enabled;
