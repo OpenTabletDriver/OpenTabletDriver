@@ -15,8 +15,8 @@
       "ButtonCount": 4
     },
     "Touch": {
-      "Width": 216.48,
-      "Height": 137,
+      "Width": 185,
+      "Height": 125,
       "MaxX": 740,
       "MaxY": 500
     }
