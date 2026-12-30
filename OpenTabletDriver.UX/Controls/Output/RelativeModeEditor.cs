@@ -6,7 +6,7 @@ using OpenTabletDriver.UX.Controls.Generic.Text;
 
 namespace OpenTabletDriver.UX.Controls.Output
 {
-    public class RelativeModeEditor : Panel
+    public sealed class RelativeModeEditor : Panel
     {
         public RelativeModeEditor()
         {
@@ -79,7 +79,7 @@ namespace OpenTabletDriver.UX.Controls.Output
 
         public event EventHandler<EventArgs>? SettingsChanged;
 
-        protected virtual void OnSettingsChanged() => SettingsChanged?.Invoke(this, new EventArgs());
+        private void OnSettingsChanged() => SettingsChanged?.Invoke(this, new EventArgs());
 
         public BindableBinding<RelativeModeEditor, RelativeModeSettings?> SettingsBinding
         {

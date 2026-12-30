@@ -10,6 +10,15 @@
     "Pen": {
       "MaxPressure": 8191,
       "ButtonCount": 2
+    },
+    "AuxiliaryButtons": {
+      "ButtonCount": 4
+    },
+    "Touch": {
+      "Width": 297.76,
+      "Height": 169.24,
+      "MaxX": 11751,
+      "MaxY": 6607
     }
   },
   "DigitizerIdentifiers": [
@@ -20,6 +29,17 @@
       "ReportParser": "OpenTabletDriver.Configurations.Parsers.Wacom.IntuosV2.IntuosV2ReportParser",
       "FeatureInitReport": [
         "AgI="
+      ]
+    }
+  ],
+  "AuxiliaryDeviceIdentifiers": [
+    {
+      "VendorID": 1386,
+      "ProductID": 851,
+      "InputReportLength": 50,
+      "ReportParser": "OpenTabletDriver.Configurations.Parsers.Wacom.CintiqV2.CintiqV2ReportParser",
+      "FeatureInitReport": [
+        "IQMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
       ]
     }
   ]

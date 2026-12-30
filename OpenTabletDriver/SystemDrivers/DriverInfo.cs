@@ -1,8 +1,10 @@
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using OpenTabletDriver.Interop;
+using OpenTabletDriver.Plugin;
 using OpenTabletDriver.SystemDrivers.InfoProviders;
 
 namespace OpenTabletDriver.SystemDrivers
@@ -47,18 +49,23 @@ namespace OpenTabletDriver.SystemDrivers
                 new TabletDriverInfoProvider()
             };
 
-            SystemProcesses = Process.GetProcesses();
             ProcessModuleQueryableDriverInfoProvider.Refresh();
 
+            var systemProcesses = new Lazy<Process[]>(Process.GetProcesses);
+
             // Remove "UC Logic" duplicates
-            return providers.Select(provider => provider.GetDriverInfo())
+            return providers.Select(provider => provider.GetDriverInfo(systemProcesses))
                 .Where(i => i != null)
                 .GroupBy(i => i!.Name)
                 .Select(g => g.First()).Cast<DriverInfo>();
         }
 
-        private static readonly string s_WikiUrl =
-            $"https://opentabletdriver.net/Wiki/FAQ/{SystemInterop.CurrentPlatform}";
+        private static readonly string s_WikiUrl = SystemInterop.CurrentPlatform switch
+        {
+            PluginPlatform.Windows => "https://opentabletdriver.net/Wiki/FAQ/Windows#tablet-driver-interference",
+            PluginPlatform.Linux => "https://opentabletdriver.net/Wiki/Documentation/RequiredPermissions#linux",
+            _ => $"https://opentabletdriver.net/Wiki/FAQ/{SystemInterop.CurrentPlatform}"
+        };
 
         /// <summary>
         /// Wrapper function for <see cref="GetDriverInfos"/>
@@ -112,7 +119,5 @@ namespace OpenTabletDriver.SystemDrivers
                 yield return details;
             }
         }
-
-        internal static Process[] SystemProcesses { get; private set; } = [];
     }
 }

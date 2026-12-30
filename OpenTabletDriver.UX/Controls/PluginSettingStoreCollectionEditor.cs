@@ -94,7 +94,7 @@ namespace OpenTabletDriver.UX.Controls
             sourceSelector.DataStore = sortedTypes;
             sourceSelector.SelectedItem = newSelected;
 
-            this.Content = types.Any() ? mainContent : placeholder;
+            this.Content = sortedTypes.Count != 0 ? mainContent : placeholder;
         }
 
         public BindableBinding<PluginSettingStoreCollectionEditor<TSource>, PluginSettingStoreCollection?> StoreCollectionBinding

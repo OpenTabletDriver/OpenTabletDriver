@@ -137,6 +137,7 @@
 | Wacom CTL-690                      |     Supported     |
 | Wacom DTC-121                      |     Supported     |
 | Wacom DTC-133                      |     Supported     |
+| Wacom DTH-1320                     |     Supported     |
 | Wacom Cintiq 16 (DTK-1660)         |     Supported     |
 | Wacom ET-0405-U                    |     Supported     |
 | Wacom ET-0405A-U                   |     Supported     |
@@ -185,7 +186,9 @@
 | XP-Pen Artist 15.6 Pro             |     Supported     |
 | XP-Pen Artist 15.6 Pro V2          |     Supported     |
 | XP-Pen Artist 16 (2nd Gen)         |     Supported     |
+| XP-Pen Artist 16 (3rd Gen)         |     Supported     |
 | XP-Pen Artist 22 (2nd Gen)         |     Supported     |
+| XP-Pen Artist 22 Plus              |     Supported     |
 | XP-Pen Artist 24                   |     Supported     |
 | XP-Pen Artist 22R Pro              |     Supported     |
 | XP-Pen Artist 24 Pro               |     Supported     |
@@ -282,12 +285,14 @@
 | Artisul M0610 Pro                  |  Missing Features | Wheel is not yet supported.
 | Gaomon M10K                        |  Missing Features | Wheel is not yet supported.
 | Gaomon M10K Pro                    |  Missing Features | Wheel is not yet supported.
+| Gaomon M10K Pro (16K)              |  Missing Features | Wheel is not yet supported.
 | Gaomon M1220                       |  Missing Features | Wheel is not yet supported.
 | Gaomon M1230                       |  Missing Features | Touch bar is not yet supported.
 | Gaomon M6                          |  Missing Features | Wheel and touch bar are not yet supported.
 | Gaomon M8                          |  Missing Features | Wheel is not yet supported.
 | Gaomon M8 (Variant 2)              |  Missing Features | Wheel is not yet supported.
 | Gaomon PD156 Pro                   |  Missing Features | Wheel is not yet supported.
+| Gaomon PD156 Pro (16K)             |  Missing Features | Wheel is not yet supported.
 | Gaomon WH851                       |  Missing Features | Wheel is not yet supported. Wireless is not yet supported.
 | Huion G10T                         |  Missing Features | Touchpad is not yet supported.
 | Huion GC610                        |  Missing Features | Touchpad is not yet supported.
@@ -334,8 +339,6 @@
 | Wacom CTH-461                      |  Missing Features | Tablet buttons and touch are not yet supported.
 | Wacom CTL-4100WL                   |  Missing Features | Wireless is not yet supported, center button reports as 5th aux button.
 | Wacom CTL-6100WL                   |  Missing Features | Wireless is not yet supported, center button reports as 5th aux button.
-| Wacom DTH-1320                     |  Missing Features | Touch is not yet supported.
-| Wacom DTH-1620                     |  Missing Features | Touch is not yet supported.
 | Wacom Movink 13 (DTH-135)          |  Missing Features | Touch is not yet supported.
 | Wacom Cintiq 22HD Touch (DTH-2200) |  Missing Features | Touch is not yet supported / Aux functionality has not been verified, see https://github.com/OpenTabletDriver/OpenTabletDriver/issues/5206
 | Wacom Cintiq Pro 22 (DTH-227)      |  Missing Features | Touch is not yet supported.

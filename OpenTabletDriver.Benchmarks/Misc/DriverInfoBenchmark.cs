@@ -5,6 +5,7 @@ using OpenTabletDriver.SystemDrivers;
 
 namespace OpenTabletDriver.Benchmarks.Misc
 {
+    [MemoryDiagnoser]
     public class DriverInfoBenchmark
     {
         [Benchmark]

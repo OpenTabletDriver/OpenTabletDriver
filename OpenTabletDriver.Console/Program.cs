@@ -21,8 +21,6 @@ namespace OpenTabletDriver.Console
             await Root.Parse(args).InvokeAsync();
         }
 
-        private static bool pluginsLoaded;
-
         private static async void handleDaemonOutput(object? sender, LogMessage logMessage)
         {
             try

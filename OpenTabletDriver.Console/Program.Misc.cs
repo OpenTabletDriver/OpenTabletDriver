@@ -58,7 +58,10 @@ namespace OpenTabletDriver.Console
 
         static async Task ListTypes<T>(Func<Type, bool>? predicate = null)
         {
-            if (!await EnsureDaemonReady()) return;
+            if (!await EnsureDaemonReady())
+                await Error.WriteLineAsync(
+                    "The listed types are loaded from the default location.");
+
             var types = AppInfo.PluginManager.GetChildTypes<T>();
 
             // use separate variable for tracking to ensure we only increment when the predicate (if any) is successful

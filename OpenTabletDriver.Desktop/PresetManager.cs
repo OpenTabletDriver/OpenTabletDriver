@@ -21,7 +21,7 @@ namespace OpenTabletDriver.Desktop
         {
             foreach (var preset in PresetDirectory.EnumerateFiles("*.json"))
             {
-                if (Settings.TryDeserialize(preset, out var settings))
+                if (Serialization.TryDeserialize(preset, out Settings? settings))
                 {
                     Presets.Add(new Preset(preset.Name.Remove(preset.Name.Length - 5), settings));
                     Log.Write("Settings", $"Loaded preset '{preset.Name}'");

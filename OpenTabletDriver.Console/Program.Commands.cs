@@ -41,7 +41,7 @@ namespace OpenTabletDriver.Console
 
         private static async Task LoadSettings(FileInfo file)
         {
-            if (Settings.TryDeserialize(file, out var settings))
+            if (Serialization.TryDeserialize(file, out Settings? settings))
                 await ApplySettings(settings);
             else
                 await Out.WriteLineAsync("Invalid settings file");
@@ -50,7 +50,7 @@ namespace OpenTabletDriver.Console
         private static async Task SaveSettings(FileInfo file)
         {
             var settings = await GetSettings();
-            settings.Serialize(file);
+            Serialization.Serialize(file, settings);
         }
 
         private static async Task SaveDefaultSettings()
@@ -86,7 +86,7 @@ namespace OpenTabletDriver.Console
 
             var settings = await GetSettings();
 
-            settings.Serialize(file);
+            Serialization.Serialize(file, settings);
         }
 
         private static DirectoryInfo GetAndRefreshPresetDirectory()
@@ -485,6 +485,9 @@ namespace OpenTabletDriver.Console
 
         private static async Task ListPresets()
         {
+            if (!await EnsureDaemonReady())
+                await Error.WriteLineAsync("The listed presets are loaded from the default location instead.");
+
             AppInfo.PresetManager.Refresh();
             foreach (var preset in AppInfo.PresetManager.GetPresets())
                 await Out.WriteLineAsync(preset.Name);
@@ -492,7 +495,9 @@ namespace OpenTabletDriver.Console
 
         private static async Task ListPlugins()
         {
-            if (!await EnsureDaemonReady()) return;
+            if (!await EnsureDaemonReady())
+                await Error.WriteLineAsync("The listed plugins are loaded from the default location instead.");
+
             foreach (var dir in AppInfo.PluginManager.PluginDirectory.EnumerateDirectories())
                 await Out.WriteLineAsync(dir.Name);
         }
@@ -549,7 +554,7 @@ namespace OpenTabletDriver.Console
 
                 await using (var fs = File.OpenRead(path))
                     settings = Serialization.Deserialize<Settings>(fs)
-                        ?? throw new InvalidOperationException($"Unable to deserialize settings: {path}");
+                               ?? throw new InvalidOperationException($"Unable to deserialize settings: {path}");
 
                 if (oldHash.Equals(newHash))
                 {

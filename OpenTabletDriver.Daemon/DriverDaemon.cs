@@ -161,7 +161,7 @@ namespace OpenTabletDriver.Daemon
 
             var fileToSaveTo = new FileInfo(filePath ?? AppInfo.Current.SettingsFile);
 
-            settingsToSave.Serialize(fileToSaveTo);
+            Serialization.Serialize(fileToSaveTo, settingsToSave);
 
             Log.Debug(nameof(SaveSettings),
                 $"Saved {(settings != null ? "foreign " : string.Empty)}settings to {fileToSaveTo.FullName}");
@@ -349,7 +349,7 @@ namespace OpenTabletDriver.Daemon
 
             if (settingsFile.Exists)
             {
-                if (Settings.TryDeserialize(settingsFile, out var settings) &&
+                if (Serialization.TryDeserialize(settingsFile, out Settings? settings) &&
                     settings.Revision != AVALONIA_REVISION)
                 {
                     settings.Revision = Settings.GetVersion(); // ensure Revision matches Daemon version
@@ -368,7 +368,7 @@ namespace OpenTabletDriver.Daemon
 
                 // only save fresh settings if a tablet was configured
                 if (Settings!.Profiles.Any())
-                    Settings.Serialize(settingsFile);
+                    Serialization.Serialize(settingsFile, Settings);
             }
 
             Debug.Assert(Settings != null, "Loading user settings implies that Settings instance has been set, but it has not been set at the end of the function");
@@ -738,31 +738,36 @@ namespace OpenTabletDriver.Daemon
             return Task.CompletedTask;
         }
 
+        /// <summary>
+        /// Initialize platform-specific settings such as enabling higher resolution native timers.
+        /// </summary>
         private static void InitializePlatform()
         {
-            switch (SystemInterop.CurrentPlatform)
+            if (OperatingSystem.IsWindows())
             {
-                case PluginPlatform.Windows:
-                    Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.High;
+                Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.High;
 
-                    if (Environment.OSVersion.Version.Build >= 22000) // Windows 11
+                if (Environment.OSVersion.Version.Build >= 22000) // Windows 11
+                {
+                    unsafe
                     {
-                        unsafe
-                        {
-                            var state = Native.Windows.Windows.PowerThrottlingState.Create();
-                            state.ControlMask = (int)Native.Windows.Windows.PowerThrottlingStateMask.IgnoreTimerResolution;
+                        var state = Native.Windows.Windows.PowerThrottlingState.Create();
+                        state.ControlMask = (int)Native.Windows.Windows.PowerThrottlingStateMask.IgnoreTimerResolution;
 
-                            if (!Native.Windows.Windows.SetProcessInformation(
+                        if (!Native.Windows.Windows.SetProcessInformation(
                                 Process.GetCurrentProcess().Handle,
                                 Native.Windows.Windows.ProcessInformationClass.ProcessPowerThrottling,
                                 (IntPtr)Unsafe.AsPointer(ref state),
                                 Unsafe.SizeOf<Native.Windows.Windows.PowerThrottlingState>()))
-                            {
-                                Log.Write("Platform", "Failed to allow management of timer resolution, asynchronous filters may have lower timing resolution when OTD is minimized.", LogLevel.Error);
-                            }
+                        {
+                            Log.Write("Platform", "Failed to allow management of timer resolution, asynchronous filters may have lower timing resolution when OTD is minimized.", LogLevel.Error);
+                        }
+                        else
+                        {
+                            Log.Debug("Platform", "Successfully initialized high resolution timers.");
                         }
                     }
-                    break;
+                }
             }
         }
     }

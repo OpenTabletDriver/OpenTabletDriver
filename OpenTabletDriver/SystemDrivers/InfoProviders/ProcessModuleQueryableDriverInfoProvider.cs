@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -20,44 +19,42 @@ namespace OpenTabletDriver.SystemDrivers.InfoProviders
         private static string? pnpUtil;
         private static string? linuxModules;
 
-        public DriverInfo? GetDriverInfo()
+        public DriverInfo? GetDriverInfo(Lazy<Process[]> systemProcesses)
         {
             return SystemInterop.CurrentPlatform switch
             {
-                PluginPlatform.Windows => GetWinDriverInfo(),
-                PluginPlatform.Linux => GetLinuxDriverInfo(),
+                PluginPlatform.Windows => GetWinDriverInfo(systemProcesses.Value),
+                PluginPlatform.Linux => GetLinuxDriverInfo(systemProcesses),
                 _ => null
             };
         }
 
-        protected virtual DriverInfo? GetWinDriverInfo()
+        protected virtual DriverInfo? GetWinDriverInfo(Process[] systemProcesses)
         {
             if (pnpUtil == null) throw new InvalidOperationException($"pnpUtil is null. Run {nameof(Refresh)}() first");
 
-            IEnumerable<Process> processes;
             var match = Heuristics.Any(name => Regex.IsMatch(pnpUtil, name, RegexOptions.IgnoreCase));
             if (match)
             {
-                processes = DriverInfo.SystemProcesses
-                    .Where(p => WinProcessNames.Concat(Heuristics)
-                    .Any(n => Regex.IsMatch(p.ProcessName, n, RegexOptions.IgnoreCase)));
+                Process[] processes = [.. systemProcesses.Where(p =>
+                    WinProcessNames.Concat(Heuristics).Any(n => Regex.IsMatch(p.ProcessName, n, RegexOptions.IgnoreCase)))];
 
                 var status = DriverStatus.Blocking;
-                if (processes.Any())
+                if (processes.Length != 0)
                     status |= DriverStatus.Active;
 
                 return new DriverInfo
                 {
                     Name = FriendlyName,
-                    Processes = processes.Any() ? processes.ToArray() : Array.Empty<Process>(),
-                    Status = status
+                    Processes = processes.Length != 0 ? processes : [],
+                    Status = status,
                 };
             }
 
             return null;
         }
 
-        protected virtual DriverInfo? GetLinuxDriverInfo()
+        protected virtual DriverInfo? GetLinuxDriverInfo(Lazy<Process[]> systemProcesses)
         {
             // short circuit if modules aren't filled
             if (string.IsNullOrEmpty(linuxModules))
