@@ -135,6 +135,7 @@
 | Wacom CTL-672                      |     Supported     |
 | Wacom CTL-680                      |     Supported     |
 | Wacom CTL-690                      |     Supported     |
+| Wacom CTT-460                      |     Supported     | Touch events are not yet sent to the OS
 | Wacom DTC-121                      |     Supported     |
 | Wacom DTC-133                      |     Supported     |
 | Wacom Cintiq 16 (DTK-1660)         |     Supported     |
