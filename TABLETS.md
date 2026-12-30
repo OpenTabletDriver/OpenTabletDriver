@@ -135,7 +135,6 @@
 | Wacom CTL-672                      |     Supported     |
 | Wacom CTL-680                      |     Supported     |
 | Wacom CTL-690                      |     Supported     |
-| Wacom CTT-460                      |     Supported     | Touch events are not yet sent to the OS
 | Wacom DTC-121                      |     Supported     |
 | Wacom DTC-133                      |     Supported     |
 | Wacom Cintiq 16 (DTK-1660)         |     Supported     |
@@ -265,6 +264,7 @@
 | UC-Logic TWMNA62                   |    Has Quirks     | Windows: Requires Zadig's WinUSB to be installed on interface 0
 | UGEE M708                          |    Has Quirks     | Windows: Might need Zadig's WinUSB to be installed on interface 0
 | UGEE M808                          |    Has Quirks     | 16k pressure firmware is unsupported; will detect as 8k pressure
+| Wacom CTT-460                      |    Has Quirks     | Touch is partially supported
 | Wacom PTH-460                      |    Has Quirks     | Wheel reports in reverse direction.
 | Wacom PTH-660                      |    Has Quirks     | Wheel reports in reverse direction.
 | Wacom PTH-860                      |    Has Quirks     | Wheel reports in reverse direction.
