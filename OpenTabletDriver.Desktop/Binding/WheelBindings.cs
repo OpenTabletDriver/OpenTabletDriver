@@ -8,7 +8,7 @@ namespace OpenTabletDriver.Desktop.Binding
     /// Bindings associated with a single wheel
     /// </summary>
     // TODO: probably needs support for absolute wheels that don't start at 0
-    public class WheelBindings
+    public class WheelBindings : IDisposable
     {
         private readonly uint _wheelSteps;
         private readonly double _halfWheelSteps;
@@ -118,5 +118,29 @@ namespace OpenTabletDriver.Desktop.Binding
         /// <returns>The delta between the 2 positions, accounting for wheel step counts</returns>
         private int ComputeAbsoluteWheelDelta(uint from, uint to) =>
             (int)((((int)to - from + _threeHalfWheelSteps) % _wheelSteps) - _halfWheelSteps);
+
+        public void Dispose()
+        {
+            Dispose(true);
+            GC.SuppressFinalize(this);
+        }
+
+        private bool _isDisposed;
+
+        protected virtual void Dispose(bool disposing)
+        {
+            if (_isDisposed) return;
+
+            if (disposing)
+            {
+                ClockwiseRotation?.Dispose();
+                CounterClockwiseRotation?.Dispose();
+
+                foreach (var wheelButton in WheelButtons.Values)
+                    wheelButton?.Dispose();
+            }
+
+            _isDisposed = true;
+        }
     }
 }
