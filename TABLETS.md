@@ -236,6 +236,7 @@
 | Artisul D22                        |    Has Quirks     | Wheel button reports as 7th aux button.
 | Bosto BT-12HD                      |    Has Quirks     | Windows: Requires Zadig's WinUSB to be installed on interface 0.
 | FlooGoo FMA100                     |    Has Quirks     | Windows: Requires Zadig's WinUSB to be installed on interface 1. Might also need to change the configuration depending on the tablet used.
+| Gaomon PD156 Pro                   |    Has Quirks     | Wheel button reports as 11th aux button.
 | Gaomon S56K                        |    Has Quirks     | Windows: Might need Zadig's WinUSB to be installed on interface 0 or 1
 | Gaomon S630                        |    Has Quirks     | Windows: Requires Zadig's WinUSB to be installed on interface 0
 | Gaomon S830                        |    Has Quirks     | Some variants may require user replugging their tablet until it is detected.
@@ -291,7 +292,6 @@
 | Gaomon M6                          |  Missing Features | Wheel and touch bar are not yet supported.
 | Gaomon M8                          |  Missing Features | Wheel is not yet supported.
 | Gaomon M8 (Variant 2)              |  Missing Features | Wheel is not yet supported.
-| Gaomon PD156 Pro                   |  Missing Features | Wheel is not yet supported.
 | Gaomon PD156 Pro (16K)             |  Missing Features | Wheel is not yet supported.
 | Gaomon WH851                       |  Missing Features | Wheel is not yet supported. Wireless is not yet supported.
 | Huion G10T                         |  Missing Features | Touchpad is not yet supported.
