@@ -6,6 +6,7 @@
 | Artisul A801                       |     Supported     |
 | Artisul D22S                       |     Supported     |
 | Artisul M0610                      |     Supported     |
+| DiGiDraw Turing 14                 |     Supported     |
 | Fansjoy FJ-S1                      |     Supported     | Rebranded XENX X1-640
 | Gaomon 1060 Pro                    |     Supported     |
 | Gaomon GM116HD                     |     Supported     |
