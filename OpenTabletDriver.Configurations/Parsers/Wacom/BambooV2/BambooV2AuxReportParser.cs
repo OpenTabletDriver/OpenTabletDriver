@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
-using OpenTabletDriver.Configurations.Parsers.Wacom.IntuosV2;
 using OpenTabletDriver.Plugin.Tablet;
+using OpenTabletDriver.Plugin.Tablet.Touch;
 
 namespace OpenTabletDriver.Configurations.Parsers.Wacom.BambooV2
 {
@@ -11,9 +11,11 @@ namespace OpenTabletDriver.Configurations.Parsers.Wacom.BambooV2
         {
             return data[0] switch
             {
-                0x02 => new IntuosV2AuxReport(data),
+                0x02 => new BambooV2AuxReport(data, ref prevTouches),
                 _ => new DeviceReport(data),
             };
         }
+
+        private TouchPoint?[]? prevTouches;
     }
 }

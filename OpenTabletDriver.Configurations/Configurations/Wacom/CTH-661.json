@@ -13,6 +13,12 @@
     },
     "AuxiliaryButtons": {
       "ButtonCount": 4
+    },
+    "Touch": {
+      "Width": 185,
+      "Height": 125,
+      "MaxX": 740,
+      "MaxY": 500
     }
   },
   "DigitizerIdentifiers": [
