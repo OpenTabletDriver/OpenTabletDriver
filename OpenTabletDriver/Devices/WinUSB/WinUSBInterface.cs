@@ -32,19 +32,6 @@ namespace OpenTabletDriver.Devices.WinUSB
                 if (!WinUsb_ControlTransfer(winUsbHandle, packet, descriptorPtr, (uint)sizeof(DeviceDescriptor), out _, null))
                     throw new IOException("Failed to retrieve device descriptor");
 
-                switch (deviceDescriptor.idVendor)
-                {
-                    case 0x45E:
-                        throw new IOException(
-                            "skipping device with idVendor 0x45E (Microsoft) due to known issues with Windows SDK");
-                    case 0x05AC:
-                        throw new IOException(
-                            "skipping device with idVendor 0x2833 (Meta/Facebook/Oculus) due to known issues with Quest headsets");
-                    case 0x18D1:
-                        throw new IOException(
-                            "skipping device with idVendor 0x18D1 (Google) due to known issues with android bootloaders in fastboot mode");
-                }
-
                 var interfaceDescriptor = new InterfaceDescriptor();
                 if (!WinUsb_QueryInterfaceSettings(winUsbHandle, 0, &interfaceDescriptor))
                     throw new IOException("Failed to get interface descriptor");
@@ -92,6 +79,13 @@ namespace OpenTabletDriver.Devices.WinUSB
                 SerialNumber = deviceDescriptor.iSerialNumber != 0
                     ? GetDeviceString(deviceDescriptor.iSerialNumber)
                     : "Unknown Serial Number";
+
+                if (interfaceDescriptor.bInterfaceClass != 3)
+                {
+                    FeatureReportLength = -1;
+                    CanOpen = false;
+                    return;
+                }
 
                 var reportDescriptorBuffer = ArrayPool<byte>.Shared.Rent(256);
                 fixed (void* reportDescriptorPtr = &reportDescriptorBuffer[0])
@@ -152,7 +146,7 @@ namespace OpenTabletDriver.Devices.WinUSB
 
         public string DevicePath { get; }
 
-        public bool CanOpen => true;
+        public bool CanOpen { get; private set; } = true;
 
         public IDictionary<string, string> DeviceAttributes => GetDeviceAttributes();
 
