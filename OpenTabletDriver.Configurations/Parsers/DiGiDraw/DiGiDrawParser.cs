@@ -4,11 +4,11 @@ using OpenTabletDriver.Plugin.Tablet;
 namespace OpenTabletDriver.Configurations.Parsers.DiGiDraw
 {
     [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)]
-    public class DigiDrawParser : IReportParser<IDeviceReport>
+    public class DiGiDrawParser : IReportParser<IDeviceReport>
     {
         public IDeviceReport Parse(byte[] report)
         {
-            return new DigiDrawReport(report);
+            return new DiGiDrawReport(report);
         }
     }
 }

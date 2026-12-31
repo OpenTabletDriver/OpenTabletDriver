@@ -4,16 +4,22 @@ using OpenTabletDriver.Plugin.Tablet;
 
 namespace OpenTabletDriver.Configurations.Parsers.DiGiDraw
 {
-    public struct DigiDrawReport : ITabletReport, ITiltReport
+    public struct DiGiDrawReport : ITabletReport, ITiltReport
     {
-        public DigiDrawReport(byte[] report)
+        private const float _maxX = 57300;
+        private const float _maxY = 35800;
+
+        private const float _xScale = _maxX / 32767;
+        private const float _yScale = _maxY / 32767;
+
+        public DiGiDrawReport(byte[] report)
         {
             Raw = report;
 
             Position = new Vector2
             {
-                X = Unsafe.ReadUnaligned<ushort>(ref report[2]),
-                Y = Unsafe.ReadUnaligned<ushort>(ref report[4]),
+                X = Unsafe.ReadUnaligned<ushort>(ref report[2]) * _xScale,
+                Y = Unsafe.ReadUnaligned<ushort>(ref report[4]) * _yScale,
             };
 
             Pressure = Unsafe.ReadUnaligned<ushort>(ref report[6]);
