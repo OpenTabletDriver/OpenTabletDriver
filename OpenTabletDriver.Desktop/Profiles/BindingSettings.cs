@@ -144,8 +144,6 @@ namespace OpenTabletDriver.Desktop.Profiles
 
             bindingSettings.MatchSpecifications(tabletSpecifications);
 
-            bindingSettings.SetupWheelDefaults(tabletSpecifications);
-
             return bindingSettings;
         }
 
@@ -173,7 +171,8 @@ namespace OpenTabletDriver.Desktop.Profiles
                 WheelBindings.RemoveAt(WheelBindings.Count - 1);
             }
 
-            for (int i = WheelBindings.Count; i < wheelCount; i++)
+            int existingWheelCount = WheelBindings.Count;
+            for (int i = existingWheelCount; i < wheelCount; i++)
             {
                 var wheelBindingSettings = new WheelBindingSettings();
                 WheelBindings.Add(wheelBindingSettings);
@@ -182,16 +181,27 @@ namespace OpenTabletDriver.Desktop.Profiles
             for (int i = 0; i < wheelCount; i++)
             {
                 var wheelBinding = WheelBindings[i];
-                wheelBinding.StepSize = GetDegreesPerStep(tabletSpecifications, i);
+                var stepSize = GetDegreesPerStep(tabletSpecifications, i);
+                wheelBinding.StepSize = stepSize;
 
                 int buttonCountForWheel = (int)tabletSpecifications.Wheels![i].ButtonCount;
                 wheelBinding.WheelButtons.SetExpectedCount(buttonCountForWheel);
 
-                wheelBinding.ClockwiseActivationThreshold =
-                    VerifyWheelActivationThreshold(wheelBinding.ClockwiseActivationThreshold);
+                if (i >= existingWheelCount)
+                {
+                    // Newly added wheels should start with the default activation threshold
+                    // equal to one wheel step.
+                    wheelBinding.ClockwiseActivationThreshold = (float)stepSize;
+                    wheelBinding.CounterClockwiseActivationThreshold = (float)stepSize;
+                }
+                else
+                {
+                    wheelBinding.ClockwiseActivationThreshold =
+                        VerifyWheelActivationThreshold(wheelBinding.ClockwiseActivationThreshold, (float)stepSize);
 
-                wheelBinding.CounterClockwiseActivationThreshold =
-                    VerifyWheelActivationThreshold(wheelBinding.CounterClockwiseActivationThreshold);
+                    wheelBinding.CounterClockwiseActivationThreshold =
+                        VerifyWheelActivationThreshold(wheelBinding.CounterClockwiseActivationThreshold, (float)stepSize);
+                }
             }
 
             if (trimmed > 0)
@@ -211,32 +221,6 @@ namespace OpenTabletDriver.Desktop.Profiles
                 PenButtons.Add(new PluginSettingStore(new AdaptiveBinding(PenAction.BarrelButton3)));
         }
 
-        private void SetupWheelDefaults(TabletSpecifications tabletSpecifications)
-        {
-            if (tabletSpecifications.Wheels == null) return;
-
-            Debug.Assert(WheelBindings.Count == tabletSpecifications.Wheels.Count);
-
-            for (int i = 0; i < tabletSpecifications.Wheels.Count; i++)
-            {
-                var wheelBinding = WheelBindings[i];
-                var wheelSpecification = tabletSpecifications.Wheels[i];
-
-                if (wheelSpecification.StepCount == null)
-                {
-                    Log.Write(nameof(BindingSettings), "Unable to determine wheel step count");
-                    continue;
-                }
-
-                wheelBinding.ClockwiseActivationThreshold =
-                    wheelBinding.CounterClockwiseActivationThreshold = (float)(360d / wheelSpecification.StepCount);
-
-                // TODO: Figure out good default settings for rotations
-                // wheelBinding.ClockwiseRotation = new PluginSettingStore(new KeyBinding { Key = "PageDown" });
-                // wheelBinding.CounterClockwiseRotation = new PluginSettingStore(new KeyBinding { Key = "PageUp" });
-            }
-        }
-
         private static double GetDegreesPerStep(TabletSpecifications spec, int wheelIndex)
         {
             ArgumentNullException.ThrowIfNull(spec);
@@ -247,12 +231,12 @@ namespace OpenTabletDriver.Desktop.Profiles
             throw new InvalidOperationException("Provided TabletSpecifications does not define wheel step count for this wheel");
         }
 
-        private static float VerifyWheelActivationThreshold(float threshold)
+        private static float VerifyWheelActivationThreshold(float threshold, float defaultThreshold)
         {
             if (threshold > 0) return threshold;
 
-            Log.Write(nameof(BindingSettings), $"Forcing invalid wheel threshold value '{threshold}' to 1");
-            return 1;
+            Log.Write(nameof(BindingSettings), $"Forcing invalid wheel threshold value '{threshold}' to {defaultThreshold}");
+            return defaultThreshold;
         }
     }
 }
