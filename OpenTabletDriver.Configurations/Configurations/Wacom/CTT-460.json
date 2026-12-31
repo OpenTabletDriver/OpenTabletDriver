@@ -26,6 +26,7 @@
       "VendorID": 1386,
       "ProductID": 208,
       "InputReportLength": 9,
+      "ReportParser": "OpenTabletDriver.Plugin.Tablet.PassthroughReportParser",
       "FeatureInitReport": [
         "AgI="
       ]
