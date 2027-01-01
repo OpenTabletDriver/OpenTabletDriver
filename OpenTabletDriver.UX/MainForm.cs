@@ -277,11 +277,7 @@ namespace OpenTabletDriver.UX
             openPresetsDirectory.Executed += async (sender, e) => DesktopInterop.OpenFolder(AppInfo.Current.PresetDirectory);
 
             var detectTablet = new Command { MenuText = "Detect tablet", Shortcut = Application.Instance.CommonModifier | Keys.D };
-            detectTablet.Executed += async (sender, e) =>
-            {
-                AppInfo.Current.ConfigurationDirectory = null; // force recheck on next access
-                await DetectTablet();
-            };
+            detectTablet.Executed += async (sender, e) => await DetectTablet();
 
             var showTabletDebugger = new Command { MenuText = "Tablet debugger..." };
             showTabletDebugger.Executed += (sender, e) => App.Current.DebuggerWindow.Show();
@@ -737,6 +733,7 @@ namespace OpenTabletDriver.UX
         private static async Task DetectTablet()
         {
             Debug.Assert(App.Driver.IsConnected, "It should not be possible to request tablet detection when daemon isn't connected");
+            AppInfo.Current.ConfigurationDirectory = await App.Driver.Instance.ResetConfigurationDirectory();
             await App.Driver.Instance.DetectTablets();
             await App.Driver.Instance.SetSettings(await App.Driver.Instance.GetSettings());
         }

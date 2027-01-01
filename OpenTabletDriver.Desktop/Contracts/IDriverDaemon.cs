@@ -123,6 +123,13 @@ namespace OpenTabletDriver.Desktop.Contracts
         Task<AppInfo> GetApplicationInfo();
 
         /// <summary>
+        /// Resets <see cref="AppInfo.Current.ConfigurationDirectory"/> from the <see cref="AppInfo"/> instance associated with the daemon.
+        /// This makes the daemon recheck which directory should be used for providing configuration overrides.
+        /// </summary>
+        /// <returns>The new <see cref="AppInfo.Current.ConfigurationDirectory"/> value.</returns>
+        Task<string> ResetConfigurationDirectory();
+
+        /// <summary>
         /// Toggle emitting debug reports via <see cref="DeviceReport"/>
         /// </summary>
         /// <param name="isEnabled"><c>true</c> if subscribers should get notified of debug reports.</param>
