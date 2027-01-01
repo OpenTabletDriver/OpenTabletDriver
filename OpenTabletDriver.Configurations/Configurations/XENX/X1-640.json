@@ -25,6 +25,16 @@
       "FeatureInitReport": [
         "IAE="
       ]
+    },
+    {
+      "VendorID": 11648,
+      "ProductID": 24577,
+      "InputReportLength": 65,
+      "OutputReportLength": 0,
+      "ReportParser": "OpenTabletDriver.Configurations.Parsers.XENX.XENXReportParser",
+      "FeatureInitReport": [
+        "IAE="
+      ]
     }
   ],
   "Attributes": {
