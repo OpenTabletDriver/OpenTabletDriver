@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Runtime.Versioning;
 using OpenTabletDriver.Native.Linux.Xorg;
 using OpenTabletDriver.Plugin.Platform.Display;
 
@@ -10,11 +11,12 @@ namespace OpenTabletDriver.Desktop.Interop.Display
     using static XLib;
     using static XRandr;
 
+    [SupportedOSPlatform("linux")]
     public class XScreen : IVirtualScreen, IDisposable
     {
-        public unsafe XScreen()
+        public XScreen()
         {
-            Display = XOpenDisplay(null);
+            Display = XOpenDisplay();
             RootWindow = XDefaultRootWindow(Display);
 
             var monitors = XRRGetMonitors(Display, RootWindow, true);
@@ -36,18 +38,12 @@ namespace OpenTabletDriver.Desktop.Interop.Display
             Position = new Vector2(primary.X, primary.Y);
         }
 
-        private IntPtr Display;
+        private X11DisplayHandle Display;
         private IntPtr RootWindow;
 
-        public float Width
-        {
-            get => XDisplayWidth(Display, 0);
-        }
+        public float Width => XDisplayWidth(Display);
 
-        public float Height
-        {
-            get => XDisplayHeight(Display, 0);
-        }
+        public float Height => XDisplayHeight(Display);
 
         public Vector2 Position { private set; get; } = new Vector2(0, 0);
 
@@ -72,12 +68,11 @@ namespace OpenTabletDriver.Desktop.Interop.Display
         {
             if (_isDisposed) return;
 
-            if (Display != IntPtr.Zero)
-            {
-                int result = XCloseDisplay(Display);
-                Display = IntPtr.Zero;
-            }
             RootWindow = IntPtr.Zero;
+            if (!Display.IsClosed)
+            {
+                Display.Dispose();
+            }
             _isDisposed = true;
         }
 

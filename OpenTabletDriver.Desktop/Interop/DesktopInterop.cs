@@ -128,6 +128,9 @@ namespace OpenTabletDriver.Desktop.Interop
 
         private static IVirtualScreen? ConstructLinuxDisplay()
         {
+            if (!OperatingSystem.IsLinux())
+                throw new PlatformNotSupportedException("Invalid platform to request Linux displays for");
+
             if (Environment.GetEnvironmentVariable("WAYLAND_DISPLAY") != null)
                 return new WaylandDisplay();
             else if (Environment.GetEnvironmentVariable("DISPLAY") != null)

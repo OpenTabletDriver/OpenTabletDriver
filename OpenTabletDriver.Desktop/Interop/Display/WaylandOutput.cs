@@ -1,9 +1,11 @@
 using System.Numerics;
+using System.Runtime.Versioning;
 using OpenTabletDriver.Plugin.Platform.Display;
 using WaylandNET.Client.Protocol;
 
 namespace OpenTabletDriver.Desktop.Interop.Display
 {
+    [SupportedOSPlatform("linux")]
     public class WaylandOutput : IDisplay
     {
         internal WlOutput? WlOutput { set; get; }
