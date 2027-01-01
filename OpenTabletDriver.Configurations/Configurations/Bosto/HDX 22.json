@@ -1,0 +1,27 @@
+{
+  "Name": "Bosto HDX 22",
+  "Specifications": {
+    "Digitizer": {
+      "Width": 505,
+      "Height": 371.1,
+      "MaxX": 10100,
+      "MaxY": 7422
+    },
+    "Pen": {
+      "MaxPressure": 2047,
+      "ButtonCount": 1
+    }
+  },
+  "DigitizerIdentifiers": [
+    {
+      "VendorID": 2903,
+      "ProductID": 36886,
+      "InputReportLength": 10,
+      "OutputReportLength": 0,
+      "ReportParser": "OpenTabletDriver.Configurations.Parsers.Bosto.BostoHdxReportParser"
+    }
+  ],
+  "Attributes": {
+    "Interface": "0"
+  }
+}
