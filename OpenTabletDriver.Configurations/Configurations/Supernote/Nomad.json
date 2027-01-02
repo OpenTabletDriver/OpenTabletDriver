@@ -1,0 +1,28 @@
+{
+  "Name": "Supernote Nomad",
+  "Specifications": {
+    "Digitizer": {
+      "Width": 118,
+      "Height": 157,
+      "MaxX": 32767,
+      "MaxY": 32767
+    },
+    "Pen": {
+      "MaxPressure": 4095,
+      "ButtonCount": 1
+    }
+  },
+  "DigitizerIdentifiers": [
+    {
+      "VendorID": 8711,
+      "ProductID": 7,
+      "InputReportLength": 10,
+      "ReportParser": "OpenTabletDriver.Configurations.Parsers.Supernote.SupernoteReportParser"
+    }
+  ],
+  "Attributes": {
+    "libinputoverride": "1",
+    "Interface": "1",
+    "SkipTests": "LPI_DIGITIZER_X,LPI_DIGITIZER_Y,LPI_SAME_ACROSS_AXES"
+  }
+}
